@@ -1,7 +1,8 @@
 #![allow(clippy::single_range_in_vec_init)]
-use super::*;
 use bimap::BiMap;
 use itertools::Itertools;
+
+use super::*;
 
 /// Converts a vector of ranges into DisplayedRows objects with source FilterMatch.
 fn make_displayed_rows_from_ranges(ranges: Vec<RangeInclusive<usize>>) -> Vec<DisplayedRows> {
@@ -509,9 +510,11 @@ fn test_get_exact_or_next_displayed_row_empty() {
         row_translation_map: BiMap::new().into(),
     };
 
-    assert!(displayed_output
-        .get_exact_or_next_displayed_row(5)
-        .is_none());
+    assert!(
+        displayed_output
+            .get_exact_or_next_displayed_row(5)
+            .is_none()
+    );
 }
 
 #[test]

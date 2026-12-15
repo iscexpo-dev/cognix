@@ -1,21 +1,6 @@
-use super::*;
-use crate::auth::AuthStateProvider;
-use crate::cloud_object::model::persistence::CloudModel;
-use crate::code::editor::view::{CodeEditorRenderOptions, CodeEditorView};
-use crate::code::local_code_editor::LocalCodeEditorView;
-use crate::code_review::code_review_view::CodeReviewView;
-use crate::code_review::diff_state::DiffStateModel;
-use crate::code_review::GlobalCodeReviewModel;
-use crate::pane_group::WorkingDirectoriesModel;
-use crate::server::server_api::{team::MockTeamClient, workspace::MockWorkspaceClient};
-use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
-use crate::settings_view::keybindings::KeybindingChangedNotifier;
-use crate::test_util::settings::initialize_settings_for_tests;
-use crate::vim_registers::VimRegisters;
-use crate::workspace::sync_inputs::SyncedInputState;
-use crate::workspace::ActiveSession;
-use crate::workspaces::user_workspaces::UserWorkspaces;
-use crate::NotebookKeybindings;
+use std::path::PathBuf;
+use std::sync::Arc;
+
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::content::buffer::InitialBufferState;
 use cognix_editor::render::element::VerticalExpansionBehavior;
@@ -23,9 +8,27 @@ use cognixui::elements::Empty;
 use cognixui::platform::WindowStyle;
 use cognixui::{App, Element as _, ModelHandle, ViewHandle};
 use repo_metadata::repositories::DetectedRepositories;
-use std::path::PathBuf;
-use std::sync::Arc;
 use string_offset::CharOffset;
+
+use super::*;
+use crate::NotebookKeybindings;
+use crate::auth::AuthStateProvider;
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::code::editor::view::{CodeEditorRenderOptions, CodeEditorView};
+use crate::code::local_code_editor::LocalCodeEditorView;
+use crate::code_review::GlobalCodeReviewModel;
+use crate::code_review::code_review_view::CodeReviewView;
+use crate::code_review::diff_state::DiffStateModel;
+use crate::pane_group::WorkingDirectoriesModel;
+use crate::server::server_api::team::MockTeamClient;
+use crate::server::server_api::workspace::MockWorkspaceClient;
+use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
+use crate::settings_view::keybindings::KeybindingChangedNotifier;
+use crate::test_util::settings::initialize_settings_for_tests;
+use crate::vim_registers::VimRegisters;
+use crate::workspace::ActiveSession;
+use crate::workspace::sync_inputs::SyncedInputState;
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 #[derive(Default)]
 struct TestView;

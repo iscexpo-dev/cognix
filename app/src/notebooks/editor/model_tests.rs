@@ -2,6 +2,33 @@ use std::collections::HashSet;
 use std::ops::Range;
 use std::sync::Arc;
 
+use chrono::Utc;
+use cognix_core::features::FeatureFlag;
+use cognix_editor::content::buffer::{AutoScrollBehavior, BufferSelectAction, SelectionOffsets};
+use cognix_editor::content::text::{BlockType, BufferBlockStyle, CodeBlockType, TextStyles};
+use cognix_editor::model::{CoreEditorModel, RichTextEditorModel};
+use cognix_editor::render::model::viewport::SizeInfo;
+use cognix_editor::render::model::{BlockItem, RenderEvent};
+use cognix_editor::selection::{TextDirection, TextUnit};
+use cognixui::r#async::{FutureId, Timer, block_on};
+use cognixui::elements::ListIndentLevel;
+use cognixui::platform::WindowStyle;
+use cognixui::presenter::ChildView;
+use cognixui::text::word_boundaries::WordBoundariesPolicy;
+use cognixui::{
+    AddSingletonModel, App, AppContext, Element, Entity, ModelHandle, SingletonEntity,
+    TypedActionView, View, ViewHandle,
+};
+use futures::prelude::*;
+use itertools::Itertools;
+use markdown_parser::markdown_parser::RUNNABLE_BLOCK_MARKDOWN_LANG;
+use markdown_parser::{
+    CodeBlockText, FormattedText, FormattedTextFragment, FormattedTextLine, parse_markdown,
+};
+use pathfinder_geometry::vector::Vector2F;
+use string_offset::CharOffset;
+use vec1::vec1;
+
 use super::super::rich_text_styles;
 use super::NotebooksEditorModel;
 use crate::appearance::Appearance;
@@ -25,33 +52,7 @@ use crate::test_util::settings::initialize_settings_for_tests;
 use crate::workflows::workflow::Workflow;
 use crate::workflows::{CloudWorkflow, CloudWorkflowModel, WorkflowId};
 use crate::workspace::ActiveSession;
-use crate::UserWorkspaces;
-use crate::{GlobalResourceHandles, GlobalResourceHandlesProvider};
-use chrono::Utc;
-use cognix_core::features::FeatureFlag;
-use cognix_editor::content::buffer::{AutoScrollBehavior, BufferSelectAction, SelectionOffsets};
-use cognix_editor::content::text::{BlockType, BufferBlockStyle, CodeBlockType, TextStyles};
-use cognix_editor::model::{CoreEditorModel, RichTextEditorModel};
-use cognix_editor::render::model::viewport::SizeInfo;
-use cognix_editor::render::model::BlockItem;
-use cognix_editor::render::model::RenderEvent;
-use cognix_editor::selection::{TextDirection, TextUnit};
-use cognixui::elements::ListIndentLevel;
-use cognixui::platform::WindowStyle;
-use cognixui::presenter::ChildView;
-use cognixui::r#async::{block_on, FutureId};
-use cognixui::text::word_boundaries::WordBoundariesPolicy;
-use cognixui::{r#async::Timer, App, Entity, ModelHandle, SingletonEntity, TypedActionView};
-use cognixui::{AddSingletonModel, AppContext, Element, View, ViewHandle};
-use futures::prelude::*;
-use itertools::Itertools;
-use markdown_parser::markdown_parser::RUNNABLE_BLOCK_MARKDOWN_LANG;
-use markdown_parser::{
-    parse_markdown, CodeBlockText, FormattedText, FormattedTextFragment, FormattedTextLine,
-};
-use pathfinder_geometry::vector::Vector2F;
-use string_offset::CharOffset;
-use vec1::vec1;
+use crate::{GlobalResourceHandles, GlobalResourceHandlesProvider, UserWorkspaces};
 
 /// Container for a [`RichTextEditorView`] in unit tests.
 struct TestView {
@@ -1121,10 +1122,12 @@ fn test_move_to_start_of_first_line() {
             editor.cursor_at(3.into(), ctx);
 
             editor.move_to_line_start(ctx);
-            assert!(editor
-                .buffer_selection_model()
-                .as_ref(ctx)
-                .first_selection_is_single_cursor());
+            assert!(
+                editor
+                    .buffer_selection_model()
+                    .as_ref(ctx)
+                    .first_selection_is_single_cursor()
+            );
             assert_eq!(
                 editor
                     .buffer_selection_model()
@@ -1146,10 +1149,12 @@ fn test_move_up_on_first_line() {
             editor.cursor_at(3.into(), ctx);
 
             editor.move_up(ctx);
-            assert!(editor
-                .buffer_selection_model()
-                .as_ref(ctx)
-                .first_selection_is_single_cursor());
+            assert!(
+                editor
+                    .buffer_selection_model()
+                    .as_ref(ctx)
+                    .first_selection_is_single_cursor()
+            );
             assert_eq!(
                 editor
                     .buffer_selection_model()
@@ -1172,10 +1177,12 @@ fn test_move_down_on_last_line() {
             editor.cursor_at(14.into(), ctx);
 
             editor.move_down(ctx);
-            assert!(editor
-                .buffer_selection_model()
-                .as_ref(ctx)
-                .first_selection_is_single_cursor());
+            assert!(
+                editor
+                    .buffer_selection_model()
+                    .as_ref(ctx)
+                    .first_selection_is_single_cursor()
+            );
             assert_eq!(
                 editor
                     .buffer_selection_model()
@@ -2403,14 +2410,18 @@ fn test_cut_mermaid_code_block_uses_fenced_markdown_plain_text() {
             assert_eq!(model.debug_buffer(ctx), "<text>Text<ul0>List<text>");
             let clipboard = ctx.clipboard().read();
             assert_eq!(clipboard.plain_text, "```mermaid\ngraph TD\nA --> B\n```");
-            assert!(clipboard
-                .html
-                .as_deref()
-                .is_some_and(|html| html.contains("language-mermaid")));
-            assert!(clipboard
-                .html
-                .as_deref()
-                .is_some_and(|html| html.contains("data:image/svg+xml;base64,")));
+            assert!(
+                clipboard
+                    .html
+                    .as_deref()
+                    .is_some_and(|html| html.contains("language-mermaid"))
+            );
+            assert!(
+                clipboard
+                    .html
+                    .as_deref()
+                    .is_some_and(|html| html.contains("data:image/svg+xml;base64,"))
+            );
             assert!(clipboard.images.is_none());
         });
     });
@@ -2437,14 +2448,18 @@ fn test_copy_mermaid_code_block_adds_html_without_image_clipboard_data() {
 
             let clipboard = ctx.clipboard().read();
             assert_eq!(clipboard.plain_text, "```mermaid\ngraph TD\nA --> B\n```");
-            assert!(clipboard
-                .html
-                .as_deref()
-                .is_some_and(|html| html.contains("language-mermaid")));
-            assert!(clipboard
-                .html
-                .as_deref()
-                .is_some_and(|html| html.contains("data:image/svg+xml;base64,")));
+            assert!(
+                clipboard
+                    .html
+                    .as_deref()
+                    .is_some_and(|html| html.contains("language-mermaid"))
+            );
+            assert!(
+                clipboard
+                    .html
+                    .as_deref()
+                    .is_some_and(|html| html.contains("data:image/svg+xml;base64,"))
+            );
             assert!(clipboard.images.is_none());
         })
     });
@@ -2472,10 +2487,12 @@ fn test_copy_selection_with_markdown_image_omits_image_clipboard_data() {
 
             let clipboard = ctx.clipboard().read();
             assert!(clipboard.plain_text.contains("![Alt text](diagram.png)"));
-            assert!(clipboard
-                .html
-                .as_deref()
-                .is_some_and(|html| html.contains("<img")));
+            assert!(
+                clipboard
+                    .html
+                    .as_deref()
+                    .is_some_and(|html| html.contains("<img"))
+            );
             assert!(clipboard.images.is_none());
         })
     });

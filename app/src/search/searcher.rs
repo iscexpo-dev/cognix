@@ -1,17 +1,19 @@
 #![cfg(not(target_family = "wasm"))] // Tantivy is not supported for wasm target as of now.
 
-use anyhow::Context;
-use cognixui::r#async::{block_on, executor::Background, Timer};
-use futures::FutureExt as _;
-use instant::Instant;
-use itertools::Itertools;
-use parking_lot::{Mutex, RwLock};
-use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
 use std::iter::Peekable;
 use std::sync::Arc;
 use std::thread::available_parallelism;
 use std::time::Duration;
+
+use anyhow::Context;
+use cognixui::r#async::executor::Background;
+use cognixui::r#async::{Timer, block_on};
+use futures::FutureExt as _;
+use instant::Instant;
+use itertools::Itertools;
+use parking_lot::{Mutex, RwLock};
+use sha2::{Digest, Sha256};
 use string_offset::ByteOffset;
 use strum_macros::Display;
 use tantivy::collector::TopDocs;
@@ -19,13 +21,12 @@ use tantivy::query::{
     AllQuery, BooleanQuery, BoostQuery, FuzzyTermQuery, Occur, PhrasePrefixQuery, TermQuery,
 };
 use tantivy::schema::{
-    BytesOptions, Field, FieldEntry, IndexRecordOption, OwnedValue, Schema, TextFieldIndexing,
-    STORED, TEXT,
+    BytesOptions, Field, FieldEntry, IndexRecordOption, OwnedValue, STORED, Schema, TEXT,
+    TextFieldIndexing,
 };
+use tantivy::snippet::SnippetGenerator;
 use tantivy::tokenizer::{Token, TokenStream, Tokenizer};
-use tantivy::{
-    snippet::SnippetGenerator, Index, IndexReader, IndexWriter, ReloadPolicy, TantivyDocument, Term,
-};
+use tantivy::{Index, IndexReader, IndexWriter, ReloadPolicy, TantivyDocument, Term};
 
 pub type FullTextSearchDocumentEntry = HashMap<String, FullTextSearchFieldValue>;
 

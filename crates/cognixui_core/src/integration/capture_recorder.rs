@@ -1,10 +1,10 @@
-use crate::platform::CapturedFrame;
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+
 use image::ImageEncoder;
 use instant::Instant;
-use std::{
-    path::Path,
-    sync::{Arc, Mutex},
-};
+
+use crate::platform::CapturedFrame;
 
 /// The lifecycle state of the capture recorder / capture loop.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -90,10 +90,10 @@ impl CaptureRecorder {
     }
 
     pub fn stop_recording(&mut self) {
-        if let Ok(mut s) = self.inner.lock() {
-            if s.recorder_state == RecorderState::Recording {
-                s.recorder_state = RecorderState::Idle;
-            }
+        if let Ok(mut s) = self.inner.lock()
+            && s.recorder_state == RecorderState::Recording
+        {
+            s.recorder_state = RecorderState::Idle;
         }
     }
 

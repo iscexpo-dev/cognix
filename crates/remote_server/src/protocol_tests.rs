@@ -1,10 +1,9 @@
 use prost::Message;
 
-use crate::proto::{
-    client_message, server_message, ClientMessage, Initialize, InitializeResponse, ServerMessage,
-};
-
 use super::*;
+use crate::proto::{
+    ClientMessage, Initialize, InitializeResponse, ServerMessage, client_message, server_message,
+};
 
 #[tokio::test]
 async fn round_trip_client_message() {

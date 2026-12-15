@@ -1,20 +1,20 @@
 #![allow(deprecated)]
 
-use instant::Instant;
+use std::fmt::Write;
+use std::path::Path;
 use std::slice;
-use std::{fmt::Write, path::Path};
 
-use cocoa::{
-    base::{id, nil},
-    foundation::{NSAutoreleasePool, NSString},
-};
-use cognixui::{platform::mac::make_nsstring, ApplicationBundleInfo};
+use cocoa::base::{id, nil};
+use cocoa::foundation::{NSAutoreleasePool, NSString};
+use cognixui::ApplicationBundleInfo;
+use cognixui::platform::mac::make_nsstring;
 use command::r#async::Command;
+use instant::Instant;
 
 use super::*;
 
 // Functions implemented in objC files.
-extern "C" {
+unsafe extern "C" {
     fn get_default_app_bundle_for_file(file_path: id) -> id;
 }
 

@@ -9,7 +9,7 @@ Param (
     [Alias('check-only')]
     [Switch]$CHECK_ONLY,
 
-    [ValidateSet('local', 'dev', 'preview', 'stable')]
+    [ValidateSet('local', 'oss', 'dev', 'preview', 'stable')]
     [String]$CHANNEL = 'dev',
 
     [Alias('release-tag')]
@@ -93,6 +93,11 @@ if ("$CHANNEL" -eq 'local') {
     $BINARY_NAME = 'cognix.exe'
     $APP_NAME = 'CognixLocal'
     $FEATURES = "$FEATURES,nld_improvements"
+} elseif ("$CHANNEL" -eq 'oss') {
+    $COGNIX_BIN = 'cognix-oss'
+    $BINARY_NAME = 'cognix-oss.exe'
+    $APP_NAME = 'CognixOSS'
+    $FEATURES = "$FEATURES,agent_mode_debug,nld_improvements"
 } elseif ("$CHANNEL" -eq 'dev') {
     $COGNIX_BIN = 'dev'
     $BINARY_NAME = 'dev.exe'
@@ -173,7 +178,7 @@ Write-Output "Built for $ARCH with executable at $BINARY_PATH"
 # Prepare bundled resources
 $BUNDLED_RESOURCES_DIR = "$CARGO_TARGET_OUTPUT_DIR\resources"
 Write-Output "Preparing bundled resources..."
-& "$WINDOWS_INSTALLER_DIR\prepare_bundled_resources.ps1" -DestinationDir "$BUNDLED_RESOURCES_DIR" -Channel "$CHANNEL" -CargoProfile "$CARGO_PROFILE"
+& "$WINDOWS_INSTALLER_DIR\prepare_bundled_resources.ps1" -DestinationDir "$BUNDLED_RESOURCES_DIR" -Channel "$CHANNEL" -CargoProfile "$CARGO_PROFILE" -Features "$FEATURES" -Target "$PLATFORM_TARGET"
 if (-Not $?) {
     Write-Error "Failed to prepare bundled resources"
     exit 1

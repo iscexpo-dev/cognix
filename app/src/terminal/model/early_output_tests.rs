@@ -1,16 +1,11 @@
-use crate::ai::blocklist::agent_view::AgentViewState;
-use crate::terminal::{
-    event_listener::ChannelEventListener,
-    model::{
-        ansi::{self, Handler},
-        blocks::BlockList,
-        session::SessionInfo,
-        test_utils::TestBlockListBuilder,
-    },
-    shell::ShellType,
-};
-
 use super::TypeaheadMode;
+use crate::ai::blocklist::agent_view::AgentViewState;
+use crate::terminal::event_listener::ChannelEventListener;
+use crate::terminal::model::ansi::{self, Handler};
+use crate::terminal::model::blocks::BlockList;
+use crate::terminal::model::session::SessionInfo;
+use crate::terminal::model::test_utils::TestBlockListBuilder;
+use crate::terminal::shell::ShellType;
 
 /// Create a new bootstrapped block list that will use the set typeahead mode.
 fn new_block_list(event_proxy: ChannelEventListener, mode: TypeaheadMode) -> BlockList {
@@ -201,8 +196,10 @@ fn test_queued_typeahead_shell_reported() {
     assert_eq!(block_list.early_output().typeahead(), "second");
     // Unlike regular blocks, if the output grid of a background block is cleared
     // then it becomes hidden.
-    assert!(block_list
-        .background_block_mut()
-        .expect("Block should exist")
-        .is_empty(&AgentViewState::Inactive));
+    assert!(
+        block_list
+            .background_block_mut()
+            .expect("Block should exist")
+            .is_empty(&AgentViewState::Inactive)
+    );
 }

@@ -1,15 +1,14 @@
-use crate::{
-    event::{DispatchedEvent, EventDiscriminants, KeyState, ModifiersState},
-    keymap::Keystroke,
-    platform::keyboard::KeyCode,
-};
+use std::cell::RefCell;
+
+use pathfinder_geometry::vector::Vector2F;
 
 use super::{
     AfterLayoutContext, AppContext, DispatchEventResult, Element, Event, EventContext,
     LayoutContext, PaintContext, Point, SizeConstraint, ZIndex,
 };
-use pathfinder_geometry::vector::Vector2F;
-use std::cell::RefCell;
+use crate::event::{DispatchedEvent, EventDiscriminants, KeyState, ModifiersState};
+use crate::keymap::Keystroke;
+use crate::platform::keyboard::KeyCode;
 
 type Handler = Box<dyn FnMut(&mut EventContext, &AppContext, Vector2F) -> DispatchEventResult>;
 type KeyHandler = Box<dyn FnMut(&mut EventContext, &AppContext, &Keystroke) -> DispatchEventResult>;
@@ -201,15 +200,14 @@ impl EventHandler {
         position: Vector2F,
         app: &AppContext,
     ) -> bool {
-        if let Some(callback) = callback.as_ref() {
-            if let Some(rect) = ctx.visible_rect(self.origin.unwrap(), self.size().unwrap()) {
-                if rect.contains_point(position) {
-                    return match callback.borrow_mut()(ctx, app, position) {
-                        DispatchEventResult::PropagateToParent => false,
-                        DispatchEventResult::StopPropagation => true,
-                    };
-                }
-            }
+        if let Some(callback) = callback.as_ref()
+            && let Some(rect) = ctx.visible_rect(self.origin.unwrap(), self.size().unwrap())
+            && rect.contains_point(position)
+        {
+            return match callback.borrow_mut()(ctx, app, position) {
+                DispatchEventResult::PropagateToParent => false,
+                DispatchEventResult::StopPropagation => true,
+            };
         }
         false
     }
@@ -345,16 +343,14 @@ impl Element for EventHandler {
                 precise: _,
                 modifiers,
             }) => {
-                if let Some(callback) = self.scroll_wheel.as_ref() {
-                    if let Some(rect) = ctx.visible_rect(self.origin.unwrap(), self.size().unwrap())
-                    {
-                        if rect.contains_point(*position) {
-                            return match callback.borrow_mut()(ctx, app, delta, modifiers) {
-                                DispatchEventResult::PropagateToParent => false,
-                                DispatchEventResult::StopPropagation => true,
-                            };
-                        }
-                    }
+                if let Some(callback) = self.scroll_wheel.as_ref()
+                    && let Some(rect) = ctx.visible_rect(self.origin.unwrap(), self.size().unwrap())
+                    && rect.contains_point(*position)
+                {
+                    return match callback.borrow_mut()(ctx, app, delta, modifiers) {
+                        DispatchEventResult::PropagateToParent => false,
+                        DispatchEventResult::StopPropagation => true,
+                    };
                 }
             }
             _ => {}

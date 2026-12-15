@@ -1,27 +1,53 @@
 use std::borrow::Cow;
 
+use cognix_core::ui::appearance::Appearance;
+use cognix_editor::editor::NavigationKey;
+use cognix_session::common::{Guest, PendingGuest, SessionId, TeamAclData};
+use cognixui::clipboard::ClipboardContent;
+use cognixui::elements::{
+    Align, Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius,
+    CrossAxisAlignment, Dismiss, Empty, Fill, Flex, Highlight, MainAxisAlignment, MainAxisSize,
+    MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement, PositionedElementAnchor,
+    PositionedElementOffsetBounds, Radius, SavePosition, ScrollStateHandle, Scrollable,
+    ScrollableElement, ScrollbarWidth, Shrinkable, Stack, UniformList, UniformListState,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::keymap::FixedBinding;
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::{
+    AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
+    ViewHandle, WeakViewHandle,
+};
+use email_address::EmailAddress;
+use inheritance::{InheritanceDetails, InheritanceState};
+use itertools::Itertools;
+use pathfinder_geometry::vector::vec2f;
+
+use super::{
+    ContentEditability, LinkSharingSubjectType, ShareableObject, SharingAccessLevel, Subject,
+    SubjectExt, TeamKind, UserKind, style,
+};
 use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
 use crate::auth::AuthStateProvider;
-use crate::cloud_object::model::persistence::CloudModel;
-use crate::cloud_object::model::persistence::CloudModelEvent;
+use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
 use crate::cloud_object::model::view::CloudViewModel;
-use crate::cloud_object::Owner;
-use crate::cloud_object::{CloudObject, ServerGuestSubject};
+use crate::cloud_object::{CloudObject, Owner, ServerGuestSubject};
 use crate::editor::PropagateAndNoOpNavigationKeys;
 use crate::menu::{self, Menu, MenuItem, MenuItemFields};
-use crate::send_telemetry_from_ctx;
 use crate::server::cloud_objects::update_manager::{
     ObjectOperation, UpdateManager, UpdateManagerEvent,
 };
 use crate::server::ids::ServerId;
-use crate::server::telemetry::CloudObjectTelemetryMetadata;
-use crate::server::telemetry::OpenedSharingDialogEvent;
-use crate::server::telemetry::SharingDialogSource;
+use crate::server::telemetry::{
+    CloudObjectTelemetryMetadata, OpenedSharingDialogEvent, SharingDialogSource,
+};
+use crate::terminal::TerminalView;
+use crate::terminal::shared_session::SharedSessionActionSource;
 use crate::terminal::shared_session::permissions_manager::{
     SessionPermissionsEvent, SessionPermissionsManager,
 };
-use crate::terminal::shared_session::SharedSessionActionSource;
-use crate::terminal::TerminalView;
 use crate::ui_components::icons::Icon;
 use crate::view_components::DismissibleToast;
 use crate::word_block_editor::{
@@ -30,41 +56,7 @@ use crate::word_block_editor::{
 };
 use crate::workspace::ToastStack;
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use crate::TelemetryEvent;
-use cognix_core::ui::appearance::Appearance;
-use cognix_editor::editor::NavigationKey;
-use cognix_session::common::{Guest, PendingGuest, SessionId, TeamAclData};
-use cognixui::elements::{
-    Align, ChildAnchor, ChildView, Fill, Highlight, MainAxisSize, MouseStateHandle,
-    OffsetPositioning, ParentAnchor, PositionedElementAnchor, PositionedElementOffsetBounds,
-    SavePosition, ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth, Shrinkable,
-    Stack, UniformList, UniformListState,
-};
-use cognixui::fonts::{Properties, Weight};
-use cognixui::platform::Cursor;
-use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
-use cognixui::ui_components::components::Coords;
-use cognixui::FocusContext;
-use cognixui::WeakViewHandle;
-use cognixui::{
-    clipboard::ClipboardContent,
-    elements::{
-        Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss, Empty, Flex,
-        MainAxisAlignment, ParentElement, Radius,
-    },
-    keymap::FixedBinding,
-    ui_components::components::{UiComponent, UiComponentStyles},
-    AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
-};
-use email_address::EmailAddress;
-use inheritance::{InheritanceDetails, InheritanceState};
-use itertools::Itertools;
-use pathfinder_geometry::vector::vec2f;
-
-use super::{
-    style, ContentEditability, LinkSharingSubjectType, ShareableObject, SharingAccessLevel,
-    Subject, SubjectExt, TeamKind, UserKind,
-};
+use crate::{TelemetryEvent, send_telemetry_from_ctx};
 
 mod inheritance;
 
@@ -310,7 +302,7 @@ impl SharingDialog {
                 CloudModelEvent::ObjectDeleted { .. } => return,
                 CloudModelEvent::ObjectForceExpanded { .. } => return,
                 CloudModelEvent::ObjectSynced { .. } | CloudModelEvent::InitialLoadCompleted => {
-                    return
+                    return;
                 }
             };
 
@@ -956,14 +948,16 @@ impl SharingDialog {
             let is_session = matches!(self.target, Some(ShareableObject::Session { .. }));
 
             self.guest_menu.update(ctx, |menu, ctx| {
-                let mut items = vec![MenuItemFields::new(SharingAccessLevel::View.label())
-                    .with_on_select_action(SharingDialogAction::SetGuestAccessLevel(
-                        SharingAccessLevel::View,
-                    ))
-                    .with_disabled(
-                        inherited_access && current_access_level >= SharingAccessLevel::View,
-                    )
-                    .into_item()];
+                let mut items = vec![
+                    MenuItemFields::new(SharingAccessLevel::View.label())
+                        .with_on_select_action(SharingDialogAction::SetGuestAccessLevel(
+                            SharingAccessLevel::View,
+                        ))
+                        .with_disabled(
+                            inherited_access && current_access_level >= SharingAccessLevel::View,
+                        )
+                        .into_item(),
+                ];
 
                 // Only add Edit option if not an AI conversation
                 if !is_ai_conversation {
@@ -1337,11 +1331,13 @@ impl SharingDialog {
         let is_ai_conversation = matches!(self.target, Some(ShareableObject::AIConversation(_)));
 
         self.invite_form.access_level_menu.update(ctx, |menu, ctx| {
-            let mut items = vec![MenuItemFields::new(SharingAccessLevel::View.label())
-                .with_on_select_action(SharingDialogAction::SetInviteAccessLevel(
-                    SharingAccessLevel::View,
-                ))
-                .into_item()];
+            let mut items = vec![
+                MenuItemFields::new(SharingAccessLevel::View.label())
+                    .with_on_select_action(SharingDialogAction::SetInviteAccessLevel(
+                        SharingAccessLevel::View,
+                    ))
+                    .into_item(),
+            ];
 
             // Only add Edit option if not an AI conversation
             if !is_ai_conversation {
@@ -1592,7 +1588,9 @@ impl SharingDialog {
             }
             Some(ShareableObject::Session { handle, .. }) => {
                 let Some(handle) = handle.upgrade(ctx) else {
-                    log::error!("Unable to upgrade handle to TerminalView when sending email invitations for session");
+                    log::error!(
+                        "Unable to upgrade handle to TerminalView when sending email invitations for session"
+                    );
                     return;
                 };
 

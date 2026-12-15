@@ -1,16 +1,15 @@
 //! Loading screen UI for cloud mode initialization.
 
+use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::AnsiColorIdentifier;
-use cognix_core::ui::Icon;
 use cognixui::elements::shimmering_text::ShimmeringTextStateHandle;
 use cognixui::elements::{
     Align, Border, ConstrainedBox, Container, CrossAxisAlignment, Element, Expanded, Flex,
     FormattedTextElement, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement,
     SelectableArea, SelectionHandle, Text,
 };
-use cognixui::fonts::Properties;
-use cognixui::fonts::Weight;
+use cognixui::fonts::{Properties, Weight};
 use cognixui::prelude::{CornerRadius, Radius};
 use cognixui::text_layout::TextAlignment;
 use cognixui::ui_components::button::ButtonVariant;

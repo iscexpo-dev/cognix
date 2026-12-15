@@ -1,11 +1,13 @@
 pub mod get_cognix_drive_updates;
 
-use anyhow::{anyhow, Context, Result};
+use std::collections::HashMap;
+
+use anyhow::{Context, Result, anyhow};
 use async_channel::Sender;
 use cynic::{QueryFragment, QueryVariables, StreamingOperation as CynicStreamingOperation};
 use futures::StreamExt as _;
-use serde::{de::DeserializeOwned, Serialize};
-use std::collections::HashMap;
+use serde::Serialize;
+use serde::de::DeserializeOwned;
 
 const PROTOCOL: &str = "graphql-transport-ws";
 

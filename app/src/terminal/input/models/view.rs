@@ -1,9 +1,10 @@
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
+use ai::api_keys::{ApiKeyManager, ApiKeyManagerEvent};
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{ChildView, MainAxisSize};
 use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity as _, View, ViewContext,
@@ -32,7 +33,6 @@ use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{ActionButton, ActionButtonTheme, ButtonSize};
 use crate::view_components::alert::{Alert, AlertConfig};
 use crate::workspace::WorkspaceAction;
-use ai::api_keys::{ApiKeyManager, ApiKeyManagerEvent};
 
 struct ManageDefaultsTheme;
 

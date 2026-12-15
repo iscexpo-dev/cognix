@@ -1,6 +1,17 @@
 use std::collections::HashMap;
 use std::io;
 use std::ops::{Range, RangeInclusive};
+use std::sync::Arc;
+
+use cognix_core::semantic_selection::SemanticSelection;
+use cognix_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior};
+use cognixui::text::SelectionType;
+use cognixui::units::Lines;
+use itertools::Itertools;
+use num_traits::Float as _;
+use parking_lot::Mutex;
+use pathfinder_color::ColorU;
+use vec1::Vec1;
 
 use super::find::RegexDFAs;
 use super::grid::RespectDisplayedOutput;
@@ -26,16 +37,6 @@ use crate::terminal::model::iterm_image::ITermImage;
 use crate::terminal::model::secrets::ObfuscateSecrets;
 use crate::terminal::model::selection::{Selection, SelectionRange};
 use crate::terminal::{SizeInfo, SizeUpdate};
-use cognix_core::semantic_selection::SemanticSelection;
-use cognix_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior};
-use cognixui::text::SelectionType;
-use cognixui::units::Lines;
-use itertools::Itertools;
-use num_traits::Float as _;
-use parking_lot::Mutex;
-use pathfinder_color::ColorU;
-use std::sync::Arc;
-use vec1::Vec1;
 
 pub struct AltScreen {
     grid_handler: GridHandler,
@@ -370,7 +371,9 @@ impl AltScreen {
 
 impl ansi::Handler for AltScreen {
     fn set_title(&mut self, _: Option<String>) {
-        log::error!("Handler method AltScreen::set_title should never be called. This should be handled by TerminalModel.");
+        log::error!(
+            "Handler method AltScreen::set_title should never be called. This should be handled by TerminalModel."
+        );
     }
 
     fn set_cursor_style(&mut self, style: Option<CursorStyle>) {
@@ -605,11 +608,15 @@ impl ansi::Handler for AltScreen {
     }
 
     fn push_title(&mut self) {
-        log::error!("Handler method AltScreen::push_title should never be called. This should be handled by TerminalModel.");
+        log::error!(
+            "Handler method AltScreen::push_title should never be called. This should be handled by TerminalModel."
+        );
     }
 
     fn pop_title(&mut self) {
-        log::error!("Handler method AltScreen::pop_title should never be called. This should be handled by TerminalModel.");
+        log::error!(
+            "Handler method AltScreen::pop_title should never be called. This should be handled by TerminalModel."
+        );
     }
 
     fn text_area_size_pixels<W: io::Write>(&mut self, writer: &mut W) {

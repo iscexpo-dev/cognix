@@ -5,11 +5,10 @@ use cognix_editor::content::buffer::{Buffer, BufferSnapshot};
 use cognix_editor::content::selection_model::BufferSelectionModel;
 use cognix_editor::content::text::IndentBehavior;
 use cognixui_core::App;
-use languages::{language_by_filename, Language};
-
-use crate::SyntaxTreeState;
+use languages::{Language, language_by_filename};
 
 use super::*;
+use crate::SyntaxTreeState;
 
 // Simple stub function to allow compilation - can be improved later
 fn mock_buffer_and_tree(text_content: &str, language: Arc<Language>) -> (Buffer, Tree) {

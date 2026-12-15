@@ -1,4 +1,14 @@
 #![cfg_attr(not(feature = "local_fs"), allow(dead_code))]
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use cognixui::{AppContext, SingletonEntity};
+use futures_lite::future::yield_now;
+use fuzzy_match::FuzzyMatchResult;
+use itertools::Itertools;
+use repo_metadata::repositories::DetectedRepositories;
+
 use super::search_item::FileSearchItem;
 use crate::code::opened_files::OpenedFilesModel;
 use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;
@@ -8,15 +18,6 @@ use crate::search::files::model::FileSearchModel;
 use crate::search::files::search_item::FileSearchResult;
 use crate::search::mixer::{BoxFuture, DataSourceRunErrorWrapper};
 use crate::workspace::ActiveSession;
-use cognixui::{AppContext, SingletonEntity};
-use futures_lite::future::yield_now;
-use fuzzy_match::FuzzyMatchResult;
-use itertools::Itertools;
-use repo_metadata::repositories::DetectedRepositories;
-use std::collections::HashMap;
-use std::collections::HashSet;
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
 
 const MAX_RESULTS: usize = 200;
 
@@ -33,8 +34,8 @@ pub(crate) struct FileSnapshot {
 /// Builds the repository-backed file search source used by the AI context menu.
 /// For empty queries, snapshots repo contents with git-change status to prioritize modified files,
 /// and for non-empty queries snapshots repo contents only for faster fuzzy matching.
-pub fn file_data_source_for_current_repo(
-) -> AsyncSnapshotDataSource<FileSnapshot, AIContextMenuSearchableAction> {
+pub fn file_data_source_for_current_repo()
+-> AsyncSnapshotDataSource<FileSnapshot, AIContextMenuSearchableAction> {
     AsyncSnapshotDataSource::new(
         |query: &Query, app: &AppContext| {
             if FileSearchModel::should_skip_overly_broad_query(&query.text) {

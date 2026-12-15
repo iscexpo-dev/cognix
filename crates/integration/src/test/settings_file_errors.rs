@@ -5,17 +5,16 @@
 //! or individual setting values are invalid — and that the banner clears
 //! when the file is fixed.
 
-use cognix::{
-    features::FeatureFlag,
-    integration_testing::{
-        step::new_step_with_default_assertions,
-        terminal::wait_until_bootstrapped_single_pane_for_tab, view_getters::workspace_view,
-    },
-};
-use cognixui_core::{async_assert, integration::TestStep};
 use std::time::Duration;
 
-use super::{new_builder, Builder};
+use cognix::features::FeatureFlag;
+use cognix::integration_testing::step::new_step_with_default_assertions;
+use cognix::integration_testing::terminal::wait_until_bootstrapped_single_pane_for_tab;
+use cognix::integration_testing::view_getters::workspace_view;
+use cognixui_core::async_assert;
+use cognixui_core::integration::TestStep;
+
+use super::{Builder, new_builder};
 
 /// Helper: returns the path to the TOML settings file.
 fn toml_file_path() -> std::path::PathBuf {

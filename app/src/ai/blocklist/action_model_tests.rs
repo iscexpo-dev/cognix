@@ -1,7 +1,9 @@
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
+use std::sync::Arc;
 
 use super::*;
-use crate::ai::agent::{task::TaskId, AIAgentActionResultType};
+use crate::ai::agent::AIAgentActionResultType;
+use crate::ai::agent::task::TaskId;
 
 fn make_action_result(id: &str) -> Arc<AIAgentActionResult> {
     Arc::new(AIAgentActionResult {

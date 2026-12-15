@@ -1,9 +1,13 @@
-use super::text_layout::{layout_line, layout_text};
-use crate::fonts::font_kit::{properties_to_font_kit, Rasterizer};
-use anyhow::{anyhow, bail, Result};
+use std::any::Any;
+use std::collections::HashMap;
+use std::ops::Range;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use anyhow::{Result, anyhow, bail};
+use cognixui_core::fonts::canvas::RasterFormat;
 use cognixui_core::fonts::{
-    canvas::RasterFormat, FamilyId, FontId, FontInfo, GlyphId, Metrics, Properties,
-    RasterizedGlyph, SubpixelAlignment,
+    FamilyId, FontId, FontInfo, GlyphId, Metrics, Properties, RasterizedGlyph, SubpixelAlignment,
 };
 use cognixui_core::platform::{self, FontDB as _, LineStyle, TextLayoutSystem};
 use cognixui_core::rendering;
@@ -14,29 +18,26 @@ use core_foundation::dictionary::CFDictionary;
 use core_foundation::string::{CFString, CFStringRef, UniChar};
 use core_graphics::display::CGSize;
 use core_graphics::font::CGGlyph;
-use core_text::font::{cascade_list_for_languages as ct_cascade_list_for_languages, CTFont};
+use core_text::font::{CTFont, cascade_list_for_languages as ct_cascade_list_for_languages};
 use core_text::font_descriptor::{
+    CTFontDescriptor, CTFontDescriptorCopyAttribute, SymbolicTraitAccessors, TraitAccessors,
     kCTFontFamilyNameAttribute, kCTFontLanguagesAttribute, kCTFontNameAttribute,
-    kCTFontOrientationHorizontal, CTFontDescriptor, CTFontDescriptorCopyAttribute,
-    SymbolicTraitAccessors, TraitAccessors,
+    kCTFontOrientationHorizontal,
 };
 use core_text::{font, font_collection, font_descriptor};
-use dashmap::{mapref::entry::Entry, DashMap};
+use dashmap::DashMap;
+use dashmap::mapref::entry::Entry;
 use font_kit::font::Font;
 use font_kit::loaders::core_text::NativeFont;
-use futures::future::BoxFuture;
 use futures::FutureExt as _;
+use futures::future::BoxFuture;
 use itertools::Itertools as _;
 use ordered_float::OrderedFloat;
 use pathfinder_geometry::rect::RectI;
 use pathfinder_geometry::vector::{Vector2F, Vector2I};
-use std::any::Any;
-use std::collections::HashMap;
-use std::ops::Range;
-use std::sync::{
-    atomic::{AtomicUsize, Ordering},
-    Arc,
-};
+
+use super::text_layout::{layout_line, layout_text};
+use crate::fonts::font_kit::{Rasterizer, properties_to_font_kit};
 
 struct FontFamily {
     name: String,

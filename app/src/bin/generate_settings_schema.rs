@@ -8,12 +8,11 @@
 use std::collections::HashSet;
 use std::io::Write;
 
+use cognix_core::features::{
+    DEBUG_FLAGS, DOGFOOD_FLAGS, FeatureFlag, PREVIEW_FLAGS, RELEASE_FLAGS,
+};
 use schemars::SchemaGenerator;
 use serde_json::{Map, Value};
-
-use cognix_core::features::{
-    FeatureFlag, DEBUG_FLAGS, DOGFOOD_FLAGS, PREVIEW_FLAGS, RELEASE_FLAGS,
-};
 use settings::schema::SettingSchemaEntry;
 
 /// Ensures all `inventory::submit!` registrations from the app crate's

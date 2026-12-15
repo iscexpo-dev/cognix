@@ -1,41 +1,28 @@
-use std::{
-    collections::HashSet,
-    path::{Path, PathBuf},
-    sync::Arc,
-};
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
+use cognix_completer::completer::TopLevelCommandCaseSensitivity;
+use cognix_completer::parsers::classify_command;
+use cognix_completer::parsers::hir::{Command, Expression};
+use cognix_completer::parsers::simple::all_parsed_commands;
+use cognix_completer::signatures::CommandRegistry;
 use cognix_util::path::EscapeChar;
-use cognixui::{
-    accessibility::{AccessibilityContent, ActionAccessibilityContent, CognixA11yRole},
-    SingletonEntity, ViewContext,
-};
+use cognixui::accessibility::{AccessibilityContent, ActionAccessibilityContent, CognixA11yRole};
+use cognixui::{SingletonEntity, ViewContext};
 use itertools::Itertools;
 use lazy_static::lazy_static;
-
-#[cfg(feature = "local_fs")]
-use crate::code::editor_management::CodeSource;
-use crate::{
-    report_if_error,
-    terminal::{
-        event::UserBlockCompleted,
-        general_settings::GeneralSettings,
-        model::session::Session,
-        view::inline_banner::{OpenInCognixBannerAction, OpenInCognixBannerState},
-    },
-    util::openable_file_type::{is_file_openable_in_cognix, OpenableFileType},
-};
-use cognix_completer::{
-    completer::TopLevelCommandCaseSensitivity,
-    parsers::{
-        classify_command,
-        hir::{Command, Expression},
-        simple::all_parsed_commands,
-    },
-    signatures::CommandRegistry,
-};
 use settings::Setting as _;
 
 use super::{Event, InlineBannerItem, InlineBannerType, TerminalView};
+#[cfg(feature = "local_fs")]
+use crate::code::editor_management::CodeSource;
+use crate::report_if_error;
+use crate::terminal::event::UserBlockCompleted;
+use crate::terminal::general_settings::GeneralSettings;
+use crate::terminal::model::session::Session;
+use crate::terminal::view::inline_banner::{OpenInCognixBannerAction, OpenInCognixBannerState};
+use crate::util::openable_file_type::{OpenableFileType, is_file_openable_in_cognix};
 
 #[cfg(test)]
 #[path = "open_in_cognix_tests.rs"]
@@ -210,16 +197,20 @@ impl TerminalView {
                     match banner_state.target.file_type {
                         OpenableFileType::Markdown => {
                             GeneralSettings::handle(ctx).update(ctx, |settings, ctx| {
-                                report_if_error!(settings
-                                    .open_in_cognix_banner_dismissed_for_markdown
-                                    .set_value(true, ctx));
+                                report_if_error!(
+                                    settings
+                                        .open_in_cognix_banner_dismissed_for_markdown
+                                        .set_value(true, ctx)
+                                );
                             });
                         }
                         OpenableFileType::Code | OpenableFileType::Text => {
                             GeneralSettings::handle(ctx).update(ctx, |settings, ctx| {
-                                report_if_error!(settings
-                                    .open_in_cognix_banner_dismissed_for_code_and_text
-                                    .set_value(true, ctx));
+                                report_if_error!(
+                                    settings
+                                        .open_in_cognix_banner_dismissed_for_code_and_text
+                                        .set_value(true, ctx)
+                                );
                             });
                         }
                     }

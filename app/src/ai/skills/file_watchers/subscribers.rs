@@ -1,11 +1,11 @@
 use std::pin::Pin;
 
-use futures::Future;
-
-use ai::skills::{read_skills, ParsedSkill, SKILL_PROVIDER_DEFINITIONS};
+use ai::skills::{ParsedSkill, SKILL_PROVIDER_DEFINITIONS, read_skills};
 use async_channel::Sender;
 use cognixui::ModelContext;
-use repo_metadata::{repository::RepositorySubscriber, Repository, RepositoryUpdate};
+use futures::Future;
+use repo_metadata::repository::RepositorySubscriber;
+use repo_metadata::{Repository, RepositoryUpdate};
 
 /// Messages sent from [`RepositorySubscriber`]s to [`SkillManager`].
 pub enum SkillRepositoryMessage {

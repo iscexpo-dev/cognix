@@ -1,31 +1,29 @@
-use std::fs;
-use std::io;
 use std::io::Write;
 use std::path::Path;
+use std::{fs, io};
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use cognixui::{ModelContext, SingletonEntity};
 use itertools::Itertools;
 use repo_metadata::RepositoryUpdate;
-
-use crate::cognix_managed_paths_watcher::{
-    repository_update_touches_path, repository_update_touches_prefix, CognixManagedPathsWatcher,
-    CognixManagedPathsWatcherEvent,
-};
-use crate::features::FeatureFlag;
-use crate::launch_configs::launch_config::LaunchConfig;
-use crate::tab_configs::{TabConfig, TabConfigError};
-use crate::themes::theme::CognixThemeConfig;
-use crate::workflows::workflow::Workflow;
 
 use super::util::{
     for_each_dir_entry, has_name, is_config_file, parse_multi_launch_config_dir_entry,
     parse_multi_workflow_dir_entry, parse_single_theme_dir_entry, parse_tab_config_dir_entry,
 };
 use super::{
-    launch_configs_dir, tab_configs_dir, themes_dir, workflows_dir, CognixConfigUpdateEvent,
-    LAUNCH_CONFIG_COMMENT,
+    CognixConfigUpdateEvent, LAUNCH_CONFIG_COMMENT, launch_configs_dir, tab_configs_dir,
+    themes_dir, workflows_dir,
 };
+use crate::cognix_managed_paths_watcher::{
+    CognixManagedPathsWatcher, CognixManagedPathsWatcherEvent, repository_update_touches_path,
+    repository_update_touches_prefix,
+};
+use crate::features::FeatureFlag;
+use crate::launch_configs::launch_config::LaunchConfig;
+use crate::tab_configs::{TabConfig, TabConfigError};
+use crate::themes::theme::CognixThemeConfig;
+use crate::workflows::workflow::Workflow;
 
 impl super::CognixConfig {
     pub fn new(ctx: &mut ModelContext<Self>) -> Self {

@@ -2,13 +2,14 @@
 
 use std::collections::HashSet;
 
-use super::ServerExperiment;
-use crate::{persistence::ModelEvent, report_if_error, GlobalResourceHandlesProvider};
 use anyhow::Context;
 use cognixui::{Entity, ModelContext, SingletonEntity};
-
 #[cfg(test)]
 pub use tests::TestModel;
+
+use super::ServerExperiment;
+use crate::persistence::ModelEvent;
+use crate::{GlobalResourceHandlesProvider, report_if_error};
 
 /// A global model for maintaining server-side experiment state.
 pub struct ServerExperiments {
@@ -70,9 +71,11 @@ impl ServerExperiments {
             let event = ModelEvent::SaveExperiments {
                 experiments: self.latest.iter().copied().collect(),
             };
-            report_if_error!(model_event_sender
-                .send(event)
-                .context("Unable to save experiments to sqlite"));
+            report_if_error!(
+                model_event_sender
+                    .send(event)
+                    .context("Unable to save experiments to sqlite")
+            );
         }
     }
 }

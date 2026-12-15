@@ -3,33 +3,26 @@ use std::path::PathBuf;
 use async_trait::async_trait;
 use bitflags::bitflags;
 use cognix_core::ui::theme::{AnsiColors, CognixTheme, TerminalColors};
-use cognixui::{
-    fonts::FontInfo, keymap::Keystroke, platform::mac::utils::unicode_char_to_key, DisplayIdx,
-};
+use cognixui::DisplayIdx;
+use cognixui::fonts::FontInfo;
+use cognixui::keymap::Keystroke;
+use cognixui::platform::mac::utils::unicode_char_to_key;
 use itertools::Itertools;
 use palette::Srgba;
 use pathfinder_color::ColorU;
 use plist::{Dictionary, Value};
 
-use crate::{
-    root_view::QuakeModePinPosition,
-    settings::{
-        import::config::HotkeyError, ExtraMetaKeys, DEFAULT_MONOSPACE_FONT_NAME,
-        DEFAULT_MONOSPACE_FONT_SIZE,
-    },
-    terminal::{
-        local_tty::shell::is_valid_path_or_command_for_supported_shell,
-        session_settings::{
-            StartupShell, WorkingDirectoryConfig, WorkingDirectoryMode,
-            WorkingDirectoryPerSourceConfig,
-        },
-    },
-};
-
 use super::config::{
-    calculate_accent_color, Config, ConfigError, GlobalHotkey, ImportableSetting, ImportedFont,
-    MouseAndScrollReporting, OpacitySettings, ParseableConfig, QuakeModeWindow, SettingType,
-    ThemeError, ThemeType,
+    Config, ConfigError, GlobalHotkey, ImportableSetting, ImportedFont, MouseAndScrollReporting,
+    OpacitySettings, ParseableConfig, QuakeModeWindow, SettingType, ThemeError, ThemeType,
+    calculate_accent_color,
+};
+use crate::root_view::QuakeModePinPosition;
+use crate::settings::import::config::HotkeyError;
+use crate::settings::{DEFAULT_MONOSPACE_FONT_NAME, DEFAULT_MONOSPACE_FONT_SIZE, ExtraMetaKeys};
+use crate::terminal::local_tty::shell::is_valid_path_or_command_for_supported_shell;
+use crate::terminal::session_settings::{
+    StartupShell, WorkingDirectoryConfig, WorkingDirectoryMode, WorkingDirectoryPerSourceConfig,
 };
 
 extern crate plist;

@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
+use cognix_core::ui::appearance::Appearance as CoreAppearance;
 use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
@@ -13,20 +15,17 @@ use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{View, ViewContext, ViewHandle};
 use pathfinder_color::ColorU;
 
-use cognix_core::ui::appearance::Appearance as CoreAppearance;
-use cognix_core::ui::theme::color::internal_colors;
-
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::agent_management::notifications::item::NotificationSourceAgent;
 use crate::ai::agent_management::notifications::{NotificationCategory, NotificationItem};
 use crate::ai::agent_management::telemetry::{AgentManagementTelemetryEvent, ArtifactType};
 use crate::ai::artifacts::{
-    open_screenshot_lightbox, Artifact, ArtifactButtonsRow, ArtifactButtonsRowEvent,
+    Artifact, ArtifactButtonsRow, ArtifactButtonsRowEvent, open_screenshot_lightbox,
 };
 use crate::appearance::Appearance;
 use crate::send_telemetry_from_ctx;
 use crate::ui_components::icon_with_status::{
-    render_icon_with_status, IconWithStatusSizing, IconWithStatusVariant,
+    IconWithStatusSizing, IconWithStatusVariant, render_icon_with_status,
 };
 use crate::util::time_format::format_elapsed_since;
 use crate::view_components::action_button::ActionButtonTheme;

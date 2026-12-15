@@ -2,6 +2,8 @@ pub mod new_session_shell;
 pub mod startup_shell;
 pub mod working_directory_config;
 
+use cognix_core::settings::macros::define_settings_group;
+use cognix_core::settings::{RespectUserSyncSetting, SupportedPlatforms, SyncToCloud};
 use instant::Duration;
 use lazy_static::lazy_static;
 pub use new_session_shell::*;
@@ -9,13 +11,9 @@ use serde::{Deserialize, Serialize};
 pub use startup_shell::*;
 pub use working_directory_config::*;
 
-use cognix_core::settings::{
-    macros::define_settings_group, RespectUserSyncSetting, SupportedPlatforms, SyncToCloud,
-};
-
 use crate::ai::blocklist::agent_view::toolbar_item::AgentToolbarItemKind;
-use crate::context_chips::prompt::PromptSelection;
 use crate::context_chips::ContextChipKind;
+use crate::context_chips::prompt::PromptSelection;
 
 lazy_static! {
     pub static ref DEFAULT_THRESHOLD_FOR_LONG_RUNNING_NOTIFICATION: Duration =

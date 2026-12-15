@@ -2,16 +2,29 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use cognix_session::common::SessionId;
 use cognix_util::path::LineAndColumnArg;
+use cognixui::accessibility::AccessibilityVerbosity;
+use cognixui::geometry::rect::RectF;
+use cognixui::geometry::vector::Vector2F;
+use cognixui::platform::Cursor;
+use cognixui::{EntityId, WeakViewHandle, WindowId};
+use ui_components::lightbox;
 
+use super::global_actions::{ForkFromExchange, ForkedConversationDestination};
+use super::tab_settings::{
+    VerticalTabsCompactSubtitle, VerticalTabsDisplayGranularity, VerticalTabsPrimaryInfo,
+    VerticalTabsTabItemMode, VerticalTabsViewMode,
+};
+use super::view::{OnboardingTutorial, WorkspaceBanner};
+use crate::ai::agent::AIAgentExchangeId;
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::conversation::AIConversationId;
-use crate::ai::agent::AIAgentExchangeId;
 use crate::ai::ambient_agents::AmbientAgentTaskId;
 use crate::ai::document::ai_document_model::{AIDocumentId, AIDocumentVersion};
 use crate::auth::auth_manager::LoginGatedFeature;
-use crate::drive::items::CognixDriveItemId;
 use crate::drive::CloudObjectTypeAndId;
+use crate::drive::items::CognixDriveItemId;
 use crate::palette::PaletteMode;
 use crate::pane_group::PaneGroup;
 use crate::prompt::editor_modal::OpenSource as PromptEditorOpenSource;
@@ -29,21 +42,6 @@ use crate::themes::theme::AnsiColorIdentifier;
 use crate::themes::theme_chooser::ThemeChooserMode;
 use crate::workflows::{WorkflowSelectionSource, WorkflowSource, WorkflowType};
 use crate::workspace::PaneViewLocator;
-use cognix_session::common::SessionId;
-
-use cognixui::accessibility::AccessibilityVerbosity;
-use cognixui::geometry::rect::RectF;
-use cognixui::geometry::vector::Vector2F;
-use cognixui::platform::Cursor;
-use cognixui::{EntityId, WeakViewHandle, WindowId};
-use ui_components::lightbox;
-
-use super::global_actions::{ForkFromExchange, ForkedConversationDestination};
-use super::tab_settings::{
-    VerticalTabsCompactSubtitle, VerticalTabsDisplayGranularity, VerticalTabsPrimaryInfo,
-    VerticalTabsTabItemMode, VerticalTabsViewMode,
-};
-use super::view::{OnboardingTutorial, WorkspaceBanner};
 
 /// This enum determines how the search query is initialized when opening command search.
 #[derive(Clone, Default, Debug)]

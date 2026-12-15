@@ -1,94 +1,86 @@
-#[cfg(not(target_family = "wasm"))]
-use crate::ai::mcp::templatable::{CloudTemplatableMCPServerModel, TemplatableMCPServer};
-use crate::{
-    ai::{
-        agent::conversation::AIConversationId,
-        ambient_agents::scheduled::{CloudScheduledAmbientAgentModel, ScheduledAmbientAgent},
-        blocklist::BlocklistAIHistoryModel,
-        cloud_environments::{AmbientAgentEnvironment, CloudAmbientAgentEnvironmentModel},
-        execution_profiles::{
-            profiles::AIExecutionProfilesModel, AIExecutionProfile, CloudAIExecutionProfileModel,
-        },
-        facts::{AIFact, CloudAIFactModel},
-    },
-    auth::{auth_manager::AuthManager, AuthStateProvider},
-    cloud_object::{
-        model::{
-            actions::{ObjectAction, ObjectActionHistory, ObjectActionType, ObjectActions},
-            generic_string_model::{
-                GenericStringModel, GenericStringObjectId, Serializer, StringModel,
-            },
-            persistence::{CloudModel, CloudModelEvent, UpdateSource},
-            view::{CloudViewModel, Editor, EditorState},
-        },
-        CloudLinkSharing, CloudModelType, CloudObject, CloudObjectEventEntrypoint,
-        CloudObjectLocation, CloudObjectSyncStatus, CreateCloudObjectResult, CreateObjectRequest,
-        GenericCloudObject, GenericServerObject, GenericStringObjectFormat, JsonObjectType,
-        NumInFlightRequests, ObjectDeleteResult, ObjectIdType, ObjectMetadataUpdateResult,
-        ObjectPermissionsUpdateData, ObjectType, Owner, Revision, RevisionAndLastEditor,
-        ServerAIExecutionProfile, ServerAIFact, ServerAmbientAgentEnvironment,
-        ServerCloudAgentConfig, ServerCloudObject, ServerEnvVarCollection, ServerFolder,
-        ServerMCPServer, ServerMetadata, ServerNotebook, ServerObject, ServerPermissions,
-        ServerPreference, ServerScheduledAmbientAgent, ServerTemplatableMCPServer, ServerWorkflow,
-        ServerWorkflowEnum, Space, UpdateCloudObjectResult,
-    },
-    drive::{
-        folders::{CloudFolderModel, FolderId},
-        sharing::SharingAccessLevel,
-        CloudObjectTypeAndId,
-    },
-    env_vars::{CloudEnvVarCollectionModel, EnvVarCollection},
-    network::{NetworkStatus, NetworkStatusEvent, NetworkStatusKind},
-    notebooks::{CloudNotebookModel, NotebookId},
-    persistence::ModelEvent,
-    server::{
-        ids::{
-            parse_sqlite_id_to_uid, ClientId, HashableId, HashedSqliteId, ObjectUid, ServerId,
-            SyncId, ToServerId,
-        },
-        retry_strategies::{
-            is_not_logged_in_error, OUT_OF_BAND_REQUEST_RETRY_STRATEGY, PERIODIC_POLL,
-            PERIODIC_POLL_RETRY_STRATEGY,
-        },
-        server_api::object::{GuestIdentifier, ObjectClient},
-        sync_queue::{
-            CreationFailureReason, GenericStringObjectToCreate, QueueItem, SyncQueue,
-            SyncQueueEvent,
-        },
-    },
-    settings::cloud_preferences::Preference,
-    util::sync::Condition,
-    workflows::{
-        workflow::Workflow,
-        workflow_enum::{CloudWorkflowEnum, CloudWorkflowEnumModel, WorkflowEnum},
-        CloudWorkflowModel, WorkflowId,
-    },
-    workspaces::{
-        team_tester::{TeamTesterStatus, TeamTesterStatusEvent},
-        update_manager::TeamUpdateManager,
-        user_profiles::{UserProfileWithUID, UserProfiles},
-        user_workspaces::UserWorkspaces,
-    },
-};
+use std::collections::{HashMap, HashSet};
+use std::future::Future;
+use std::sync::Arc;
+use std::sync::mpsc::SyncSender;
+use std::time::Duration;
+
 use chrono::{DateTime, Utc};
 use cognix_core::features::FeatureFlag;
 use cognix_graphql::mcp_gallery_template::MCPGalleryTemplate;
 use cognix_graphql::object_permissions::AccessLevel;
 use cognix_graphql::scalars::time::ServerTimestamp;
 use cognixui::r#async::{FutureId, Timer};
-use cognixui::{duration_with_jitter, AppContext};
-use cognixui::{Entity, ModelContext, RequestState, RetryOption, SingletonEntity};
+use cognixui::{
+    AppContext, Entity, ModelContext, RequestState, RetryOption, SingletonEntity,
+    duration_with_jitter,
+};
 use futures::channel::oneshot::{self, Receiver};
 use futures::stream::AbortHandle;
 use itertools::Itertools;
 use lazy_static::lazy_static;
 use regex::Regex;
-use std::collections::{HashMap, HashSet};
-use std::future::Future;
-use std::sync::{mpsc::SyncSender, Arc};
-use std::time::Duration;
 
 use super::listener::ObjectUpdateMessage;
+use crate::ai::agent::conversation::AIConversationId;
+use crate::ai::ambient_agents::scheduled::{
+    CloudScheduledAmbientAgentModel, ScheduledAmbientAgent,
+};
+use crate::ai::blocklist::BlocklistAIHistoryModel;
+use crate::ai::cloud_environments::{AmbientAgentEnvironment, CloudAmbientAgentEnvironmentModel};
+use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;
+use crate::ai::execution_profiles::{AIExecutionProfile, CloudAIExecutionProfileModel};
+use crate::ai::facts::{AIFact, CloudAIFactModel};
+#[cfg(not(target_family = "wasm"))]
+use crate::ai::mcp::templatable::{CloudTemplatableMCPServerModel, TemplatableMCPServer};
+use crate::auth::AuthStateProvider;
+use crate::auth::auth_manager::AuthManager;
+use crate::cloud_object::model::actions::{
+    ObjectAction, ObjectActionHistory, ObjectActionType, ObjectActions,
+};
+use crate::cloud_object::model::generic_string_model::{
+    GenericStringModel, GenericStringObjectId, Serializer, StringModel,
+};
+use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent, UpdateSource};
+use crate::cloud_object::model::view::{CloudViewModel, Editor, EditorState};
+use crate::cloud_object::{
+    CloudLinkSharing, CloudModelType, CloudObject, CloudObjectEventEntrypoint, CloudObjectLocation,
+    CloudObjectSyncStatus, CreateCloudObjectResult, CreateObjectRequest, GenericCloudObject,
+    GenericServerObject, GenericStringObjectFormat, JsonObjectType, NumInFlightRequests,
+    ObjectDeleteResult, ObjectIdType, ObjectMetadataUpdateResult, ObjectPermissionsUpdateData,
+    ObjectType, Owner, Revision, RevisionAndLastEditor, ServerAIExecutionProfile, ServerAIFact,
+    ServerAmbientAgentEnvironment, ServerCloudAgentConfig, ServerCloudObject,
+    ServerEnvVarCollection, ServerFolder, ServerMCPServer, ServerMetadata, ServerNotebook,
+    ServerObject, ServerPermissions, ServerPreference, ServerScheduledAmbientAgent,
+    ServerTemplatableMCPServer, ServerWorkflow, ServerWorkflowEnum, Space, UpdateCloudObjectResult,
+};
+use crate::drive::CloudObjectTypeAndId;
+use crate::drive::folders::{CloudFolderModel, FolderId};
+use crate::drive::sharing::SharingAccessLevel;
+use crate::env_vars::{CloudEnvVarCollectionModel, EnvVarCollection};
+use crate::network::{NetworkStatus, NetworkStatusEvent, NetworkStatusKind};
+use crate::notebooks::{CloudNotebookModel, NotebookId};
+use crate::persistence::ModelEvent;
+use crate::server::ids::{
+    ClientId, HashableId, HashedSqliteId, ObjectUid, ServerId, SyncId, ToServerId,
+    parse_sqlite_id_to_uid,
+};
+use crate::server::retry_strategies::{
+    OUT_OF_BAND_REQUEST_RETRY_STRATEGY, PERIODIC_POLL, PERIODIC_POLL_RETRY_STRATEGY,
+    is_not_logged_in_error,
+};
+use crate::server::server_api::object::{GuestIdentifier, ObjectClient};
+use crate::server::sync_queue::{
+    CreationFailureReason, GenericStringObjectToCreate, QueueItem, SyncQueue, SyncQueueEvent,
+};
+use crate::settings::cloud_preferences::Preference;
+use crate::util::sync::Condition;
+use crate::workflows::workflow::Workflow;
+use crate::workflows::workflow_enum::{CloudWorkflowEnum, CloudWorkflowEnumModel, WorkflowEnum};
+use crate::workflows::{CloudWorkflowModel, WorkflowId};
+use crate::workspaces::team_tester::{TeamTesterStatus, TeamTesterStatusEvent};
+use crate::workspaces::update_manager::TeamUpdateManager;
+use crate::workspaces::user_profiles::{UserProfileWithUID, UserProfiles};
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 lazy_static! {
     /// For online-only operations, we want to quickly determine if the operation can succeed,
@@ -2888,7 +2880,9 @@ impl UpdateManager {
                 let cloud_model = CloudModel::as_ref(ctx);
                 let object: Option<&CloudWorkflowEnum> = cloud_model.get_object_of_type(enum_id);
                 let Some(object) = object else {
-                    log::error!("Could not find referenced worfklow enum to copy over to the new space, skipping");
+                    log::error!(
+                        "Could not find referenced worfklow enum to copy over to the new space, skipping"
+                    );
                     continue;
                 };
 

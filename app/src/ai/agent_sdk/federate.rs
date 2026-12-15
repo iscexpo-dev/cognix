@@ -1,11 +1,14 @@
 use std::process;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
+use cognix_cli::GlobalOptions;
+use cognix_cli::agent::OutputFormat;
 use cognix_cli::federate::{FederateCommand, IssueGcpTokenArgs, IssueTokenArgs};
-use cognix_cli::{agent::OutputFormat, GlobalOptions};
-use cognix_core::{features::FeatureFlag, report_error};
+use cognix_core::features::FeatureFlag;
+use cognix_core::report_error;
 use cognix_managed_secrets::ManagedSecretManager;
-use cognixui::{platform::TerminationMode, AppContext, SingletonEntity as _};
+use cognixui::platform::TerminationMode;
+use cognixui::{AppContext, SingletonEntity as _};
 use serde_json::json;
 
 use super::common::set_ambient_task_context_from_run_id;
@@ -104,8 +107,10 @@ fn issue_gcp_token(ctx: &mut AppContext, args: IssueGcpTokenArgs) -> Result<()> 
                 // If we can't cache the token, report an error but don't fail the command.
                 if let Some(output_path) = output_file {
                     if let Err(err) = std::fs::write(&output_path, &output) {
-                        report_error!(anyhow!(err)
-                            .context(format!("Error writing GCP token to {output_path}")));
+                        report_error!(
+                            anyhow!(err)
+                                .context(format!("Error writing GCP token to {output_path}"))
+                        );
                     }
                 }
 

@@ -8,26 +8,22 @@
 use std::collections::HashMap;
 
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    elements::{
-        Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
-        CornerRadius, CrossAxisAlignment, Element, Flex, Hoverable, MainAxisAlignment,
-        MainAxisSize, MouseStateHandle, ParentElement, Radius, ScrollbarWidth, Text,
-    },
-    platform::Cursor,
-    ViewContext,
+use cognixui::ViewContext;
+use cognixui::elements::{
+    Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container, CornerRadius,
+    CrossAxisAlignment, Element, Flex, Hoverable, MainAxisAlignment, MainAxisSize,
+    MouseStateHandle, ParentElement, Radius, ScrollbarWidth, Text,
 };
+use cognixui::platform::Cursor;
 
-use crate::{
-    code::editor::{add_color, remove_color},
-    code_review::git_dialog::{
-        interactive_path_future, render_branch_section, render_chevron_icon, render_file_list,
-        show_toast, user_facing_git_error, GitDialog, GitDialogAction, GitDialogEvent,
-        GitDialogMode,
-    },
-    ui_components::icons::Icon,
-    util::git::{Commit, FileChangeEntry},
+use crate::code::editor::{add_color, remove_color};
+use crate::code_review::git_dialog::{
+    GitDialog, GitDialogAction, GitDialogEvent, GitDialogMode, interactive_path_future,
+    render_branch_section, render_chevron_icon, render_file_list, show_toast,
+    user_facing_git_error,
 };
+use crate::ui_components::icons::Icon;
+use crate::util::git::{Commit, FileChangeEntry};
 
 /// Push-specific sub-actions, dispatched wrapped in `GitDialogAction::Push`.
 #[derive(Clone, Debug, PartialEq)]
@@ -60,11 +56,7 @@ pub(super) fn new_state(publish: bool, commits: Vec<Commit>) -> PushState {
 }
 
 pub(super) fn confirm_label(publish: bool) -> &'static str {
-    if publish {
-        "Publish"
-    } else {
-        "Push"
-    }
+    if publish { "Publish" } else { "Push" }
 }
 
 pub(super) fn confirm_icon(publish: bool) -> Icon {

@@ -1,25 +1,24 @@
-use crate::appearance::Appearance;
-use crate::send_telemetry_from_ctx;
-use crate::server::telemetry::TelemetryEvent;
-use crate::settings::{active_theme_kind, ThemeSettings};
-use crate::themes::theme::{CognixTheme, ThemeKind};
-use crate::user_config;
-use crate::user_config::util::from_yaml;
+use std::default::Default;
+use std::fs;
+use std::fs::remove_file;
+
 use cognixui::assets::asset_cache::AssetSource;
 use cognixui::elements::{
     Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize, MouseStateHandle,
     ParentElement, Radius, SavePosition, Shrinkable, Text,
 };
 use cognixui::fonts::Weight;
+use cognixui::platform::Cursor;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use cognixui::{
-    platform::Cursor, AppContext, Element, Entity, SingletonEntity, TypedActionView, View,
-    ViewContext,
-};
-use std::default::Default;
-use std::fs;
-use std::fs::remove_file;
+use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+
+use crate::appearance::Appearance;
+use crate::server::telemetry::TelemetryEvent;
+use crate::settings::{ThemeSettings, active_theme_kind};
+use crate::themes::theme::{CognixTheme, ThemeKind};
+use crate::user_config::util::from_yaml;
+use crate::{send_telemetry_from_ctx, user_config};
 
 const BUTTON_PADDING: f32 = 12.;
 const BUTTON_FONT_SIZE: f32 = 14.;
@@ -86,7 +85,9 @@ impl ThemeDeletionBody {
                             let image_path_in_themes_dir = dir.join(path.as_str());
                             let _ = remove_file(image_path_in_themes_dir);
                         } else {
-                            log::warn!("Attempted to delete a custom theme image with an unexpected image source");
+                            log::warn!(
+                                "Attempted to delete a custom theme image with an unexpected image source"
+                            );
                         }
                     }
 

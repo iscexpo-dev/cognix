@@ -1,25 +1,29 @@
-use crate::model::OnboardingStateModel;
-use crate::OnboardingEvent;
-
-use super::OnboardingSlide;
 use cognix_core::send_telemetry_from_ctx;
-use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors, Icon};
+use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui_core::elements::shimmering_text::{
+    ShimmerConfig, ShimmeringTextElement, ShimmeringTextStateHandle,
+};
+use cognixui_core::elements::{
+    Align, ChildAnchor, ConstrainedBox, Container, CrossAxisAlignment, Flex, FormattedTextElement,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
+    ParentElement, ParentOffsetBounds, Stack,
+};
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::text_layout::TextAlignment;
+use cognixui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
 use cognixui_core::{
-    elements::{
-        shimmering_text::{ShimmerConfig, ShimmeringTextElement, ShimmeringTextStateHandle},
-        Align, ChildAnchor, ConstrainedBox, Container, CrossAxisAlignment, Flex,
-        FormattedTextElement, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning,
-        ParentAnchor, ParentElement, ParentOffsetBounds, Stack,
-    },
-    keymap::Keystroke,
-    text_layout::TextAlignment,
-    ui_components::components::{UiComponent as _, UiComponentStyles},
     AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
     ViewContext,
 };
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use ui_components::{button, Component as _, Options as _};
+use ui_components::{Component as _, Options as _, button};
+
+use super::OnboardingSlide;
+use crate::OnboardingEvent;
+use crate::model::OnboardingStateModel;
 
 #[derive(Clone, Debug)]
 pub enum IntroSlideEvent {

@@ -2,17 +2,18 @@
 use std::sync::LazyLock;
 
 use cognix_core::features::FeatureFlag;
+use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::theme::Fill;
-use cognix_core::ui::Icon;
 use cognixui::color::ColorU;
+use cognixui::elements::drag_resize::drag_resize_handle;
 use cognixui::elements::{
-    drag_resize::drag_resize_handle, ChildAnchor, Clipped, DispatchEventResult, DragResizeElement,
-    DragResizeHandle, EventHandler, Expanded, Hoverable, MainAxisAlignment, MainAxisSize,
-    MouseInBehavior, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
-    ParentOffsetBounds, ResizeEndFn, Scrollable, ScrollableElement, ScrollbarWidth,
-    SizeConstraintCondition, SizeConstraintSwitch, Stack, UniformList, UniformListState,
+    ChildAnchor, Clipped, DispatchEventResult, DragResizeElement, DragResizeHandle, EventHandler,
+    Expanded, Hoverable, MainAxisAlignment, MainAxisSize, MouseInBehavior, MouseStateHandle,
+    OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, ResizeEndFn,
+    ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth, SizeConstraintCondition,
+    SizeConstraintSwitch, Stack, UniformList, UniformListState,
 };
 use cognixui::fonts::Weight;
 use cognixui::platform::Cursor;
@@ -23,16 +24,15 @@ use cognixui::prelude::{
 use cognixui::scene::{Border, CornerRadius, Radius};
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use cognixui::{elements::ScrollStateHandle, ModelHandle, View};
 use cognixui::{
-    Action, AppContext, Element, Entity, SingletonEntity, TypedActionView, ViewContext, ViewHandle,
-    WeakViewHandle,
+    Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View,
+    ViewContext, ViewHandle, WeakViewHandle,
 };
 use itertools::Itertools;
 use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::blocklist::agent_view::{
-    agent_view_bg_color, AgentViewController, AgentViewControllerEvent,
+    AgentViewController, AgentViewControllerEvent, agent_view_bg_color,
 };
 use crate::search::item::IconLocation;
 use crate::search::mixer::{SearchMixer, SearchMixerEvent};
@@ -43,10 +43,10 @@ use crate::terminal::input::inline_menu::message_bar::{
     InlineMenuMessageBar, InlineMenuMessageBarArgs,
 };
 use crate::terminal::input::inline_menu::model::{InlineMenuModel, InlineMenuTabConfig};
-use crate::terminal::input::inline_menu::styles as inline_styles;
+use crate::terminal::input::inline_menu::positioning::Updated as PositionerUpdated;
 use crate::terminal::input::inline_menu::{
-    default_navigation_message_items, positioning::Updated as PositionerUpdated,
-    InlineMenuMessageArgs, InlineMenuPositioner, InlineMenuType,
+    InlineMenuMessageArgs, InlineMenuPositioner, InlineMenuType, default_navigation_message_items,
+    styles as inline_styles,
 };
 use crate::terminal::input::message_bar::Message;
 use crate::terminal::input::suggestions_mode_model::{

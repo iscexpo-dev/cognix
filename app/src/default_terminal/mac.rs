@@ -4,10 +4,8 @@ use std::ffi::CStr;
 
 use cocoa::base::{id, nil};
 use cognix_core::channel::{Channel, ChannelState};
-use core_foundation::{
-    base::TCFType,
-    string::{CFString, CFStringRef},
-};
+use core_foundation::base::TCFType;
+use core_foundation::string::{CFString, CFStringRef};
 use objc::{class, msg_send, sel, sel_impl};
 
 // Launch Services constants
@@ -17,7 +15,7 @@ type OSStatus = i32;
 // https://github.com/kornelski/core-services/blob/5572befea9fae3c31310d875240342229afa14ca/src/launch_services.rs#L33
 const K_LS_ROLES_SHELL: LSRolesMask = 0x00000008;
 
-extern "C" {
+unsafe extern "C" {
     // Launch Services bindings
     fn LSCopyDefaultRoleHandlerForContentType(
         in_content_type: CFStringRef,

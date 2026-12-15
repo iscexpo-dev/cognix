@@ -1,5 +1,19 @@
 //! Tests for the LocalRepoMetadataModel.
 
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::time::Duration;
+
+use cognix_util::standardized_path::StandardizedPath;
+use cognixui_core::App;
+use cognixui_core::r#async::FutureExt as _;
+use futures::channel::oneshot;
+use futures::executor::block_on;
+use ignore::gitignore::Gitignore;
+use virtual_fs::{Stub, VirtualFS};
+
 use crate::entry::{DirectoryEntry, Entry, FileMetadata};
 use crate::file_tree_store::{FileTreeEntry, FileTreeEntryState, FileTreeState};
 use crate::local_model::{
@@ -7,18 +21,6 @@ use crate::local_model::{
 };
 use crate::repositories::DetectedRepositories;
 use crate::watcher::DirectoryWatcher;
-use cognix_util::standardized_path::StandardizedPath;
-use cognixui_core::r#async::FutureExt as _;
-use cognixui_core::App;
-use futures::channel::oneshot;
-use futures::executor::block_on;
-use ignore::gitignore::Gitignore;
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::rc::Rc;
-use std::time::Duration;
-use virtual_fs::{Stub, VirtualFS};
 
 impl LocalRepoMetadataModel {
     fn new_for_test() -> Self {
@@ -236,12 +238,16 @@ fn test_index_directory_upgrades_lazy_loaded_path_to_repo() {
                 ) else {
                     panic!("expected indexed lazy-loaded path");
                 };
-                assert!(state
-                    .entry
-                    .contains(&StandardizedPath::try_from_local(&src_dir).unwrap()));
-                assert!(!state
-                    .entry
-                    .contains(&StandardizedPath::try_from_local(&source_file).unwrap()));
+                assert!(
+                    state
+                        .entry
+                        .contains(&StandardizedPath::try_from_local(&src_dir).unwrap())
+                );
+                assert!(
+                    !state
+                        .entry
+                        .contains(&StandardizedPath::try_from_local(&source_file).unwrap())
+                );
             });
 
             let (tx, rx) = oneshot::channel();
@@ -279,9 +285,11 @@ fn test_index_directory_upgrades_lazy_loaded_path_to_repo() {
                 ) else {
                     panic!("expected indexed repo after upgrade");
                 };
-                assert!(state
-                    .entry
-                    .contains(&StandardizedPath::try_from_local(&source_file).unwrap()));
+                assert!(
+                    state
+                        .entry
+                        .contains(&StandardizedPath::try_from_local(&source_file).unwrap())
+                );
             });
         });
     });
@@ -583,20 +591,24 @@ fn test_update_file_tree_entry_respects_gitignore() {
         assert!(all_paths.contains(&target_std));
 
         // Make sure that the ignored files and folders are marked as ignored.
-        assert!(root
-            .get(&StandardizedPath::try_from_local(&log_file).unwrap())
-            .unwrap()
-            .ignored());
-        assert!(root
-            .get(&StandardizedPath::try_from_local(&target_dir).unwrap())
-            .unwrap()
-            .ignored());
+        assert!(
+            root.get(&StandardizedPath::try_from_local(&log_file).unwrap())
+                .unwrap()
+                .ignored()
+        );
+        assert!(
+            root.get(&StandardizedPath::try_from_local(&target_dir).unwrap())
+                .unwrap()
+                .ignored()
+        );
 
         // Make sure that the ignored folder is not eagerly loaded.
-        assert!(!root
-            .get(&StandardizedPath::try_from_local(&target_dir).unwrap())
-            .unwrap()
-            .loaded());
+        assert!(
+            !root
+                .get(&StandardizedPath::try_from_local(&target_dir).unwrap())
+                .unwrap()
+                .loaded()
+        );
     });
 }
 
@@ -821,9 +833,13 @@ fn test_ensure_parent_directories_exist() {
     assert!(all_paths.contains(&StandardizedPath::try_new("/test_repo").unwrap()));
     assert!(all_paths.contains(&StandardizedPath::try_new("/test_repo/src").unwrap()));
     assert!(all_paths.contains(&StandardizedPath::try_new("/test_repo/src/components").unwrap()));
-    assert!(all_paths.contains(&StandardizedPath::try_new("/test_repo/src/components/ui").unwrap()));
-    assert!(all_paths
-        .contains(&StandardizedPath::try_new("/test_repo/src/components/ui/forms").unwrap()));
+    assert!(
+        all_paths.contains(&StandardizedPath::try_new("/test_repo/src/components/ui").unwrap())
+    );
+    assert!(
+        all_paths
+            .contains(&StandardizedPath::try_new("/test_repo/src/components/ui/forms").unwrap())
+    );
 
     // Test case 2: Existing directories should not be recreated
     let initial_count = all_paths.len();
@@ -874,10 +890,15 @@ fn test_ensure_parent_directories_exist() {
         conflict_paths.contains(&StandardizedPath::try_new("/test_repo/conflicting_path").unwrap())
     );
     // Should NOT have created nested directories beyond the conflict
-    assert!(!conflict_paths
-        .contains(&StandardizedPath::try_new("/test_repo/conflicting_path/nested").unwrap()));
-    assert!(!conflict_paths
-        .contains(&StandardizedPath::try_new("/test_repo/conflicting_path/nested/deep").unwrap()));
+    assert!(
+        !conflict_paths
+            .contains(&StandardizedPath::try_new("/test_repo/conflicting_path/nested").unwrap())
+    );
+    assert!(
+        !conflict_paths.contains(
+            &StandardizedPath::try_new("/test_repo/conflicting_path/nested/deep").unwrap()
+        )
+    );
 
     // Verify the conflicting entry is still a file, not a directory
     let conflicting_entry = root_with_file_conflict
@@ -924,14 +945,21 @@ fn test_ensure_parent_directories_exist() {
         );
 
         // Should still have the original file at components level
-        assert!(intermediate_conflict_paths
-            .contains(&StandardizedPath::try_new("/test_repo/src/components").unwrap()));
+        assert!(
+            intermediate_conflict_paths
+                .contains(&StandardizedPath::try_new("/test_repo/src/components").unwrap())
+        );
 
         // Should NOT have created deeper nested directories beyond the conflict
-        assert!(!intermediate_conflict_paths
-            .contains(&StandardizedPath::try_new("/test_repo/src/components/ui").unwrap()));
-        assert!(!intermediate_conflict_paths
-            .contains(&StandardizedPath::try_new("/test_repo/src/components/ui/forms").unwrap()));
+        assert!(
+            !intermediate_conflict_paths
+                .contains(&StandardizedPath::try_new("/test_repo/src/components/ui").unwrap())
+        );
+        assert!(
+            !intermediate_conflict_paths.contains(
+                &StandardizedPath::try_new("/test_repo/src/components/ui/forms").unwrap()
+            )
+        );
 
         // Verify the conflicting entry is still a file, not a directory
         let conflicting_entry = root_with_intermediate_conflict

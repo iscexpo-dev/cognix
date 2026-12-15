@@ -1,11 +1,43 @@
 mod selection;
 
-use crate::ai::agent::{conversation::AIConversationId, AIAgentActionId};
-use crate::ai::blocklist::SerializedBlockListItem;
-use crate::terminal::block_filter::BlockFilterQuery;
+use std::collections::{HashMap, HashSet};
+use std::io;
+use std::ops::{AddAssign, Range, RangeInclusive};
+use std::sync::Arc;
+use std::time::Duration;
 
+use anyhow::anyhow;
+use chrono::{DateTime, Local};
+use cognix_core::features::FeatureFlag;
+use cognix_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior};
+use cognixui::r#async::executor::Background;
+use cognixui::color::ColorU;
+use cognixui::units::{IntoLines, IntoPixels, Lines};
+use cognixui::{AppContext, EntityId, ViewHandle, record_trace_event};
+use instant::SystemTime;
+use selection::BlockListSelection;
+pub use selection::SelectionRange;
+use sum_tree::{Dimension, Item, SeekBias, SumTree};
+
+use super::ansi::{Handler, InputBufferValue};
+use super::block::{BlockId, BlockSize, BlockState, SerializedAIMetadata};
+use super::early_output::EarlyOutput;
+use super::grid::RespectDisplayedOutput;
+use super::grid::grid_handler::{FragmentBoundary, GridHandler, Link, PossiblePath};
+use super::image_map::StoredImageMetadata;
+use super::kitty::{KittyAction, KittyResponse};
+use super::rich_content::RichContentType;
+use super::secrets::RespectObfuscatedSecrets;
+use super::selection::ScrollDelta;
+use super::terminal_model::RangeInModel;
+use crate::ai::agent::AIAgentActionId;
+use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::blocklist::agent_view::{AgentViewDisplayMode, AgentViewState};
-use crate::terminal::event::AfterBlockCompletedEvent;
+use crate::ai::blocklist::{AIBlock, SerializedBlockListItem};
+use crate::terminal::block_filter::BlockFilterQuery;
+use crate::terminal::block_list_element::GridType;
+use crate::terminal::event::Event::{AfterBlockCompleted, TerminalClear};
+use crate::terminal::event::{AfterBlockCompletedEvent, BlockType, Event as TerminalEvent};
 use crate::terminal::event_listener::ChannelEventListener;
 use crate::terminal::model::ansi;
 use crate::terminal::model::ansi::{
@@ -14,61 +46,15 @@ use crate::terminal::model::ansi::{
     TabulationClearMode,
 };
 use crate::terminal::model::block::{AgentViewVisibility, Block, SerializedBlock};
+use crate::terminal::model::blockgrid::BlockGrid;
 use crate::terminal::model::bootstrap::BootstrapStage;
+use crate::terminal::model::grid::Dimensions;
 use crate::terminal::model::index::{Point, VisibleRow};
 use crate::terminal::model::iterm_image::ITermImage;
-use crate::terminal::view::SeparatorId;
-use crate::terminal::view::WithinBlockBanner;
-use crate::terminal::{
-    event::{
-        BlockType, Event as TerminalEvent,
-        Event::{AfterBlockCompleted, TerminalClear},
-    },
-    view::{InlineBannerId, InlineBannerItem},
-};
-use crate::terminal::{BlockPadding, ShellHost, SizeInfo, SizeUpdate};
-use anyhow::anyhow;
-use chrono::{DateTime, Local};
-use cognix_core::features::FeatureFlag;
-use cognixui::color::ColorU;
-use cognixui::r#async::executor::Background;
-use cognixui::record_trace_event;
-use instant::SystemTime;
-use std::io;
-use std::ops::{AddAssign, Range, RangeInclusive};
-use std::sync::Arc;
-use std::time::Duration;
-use sum_tree::{Dimension, Item, SeekBias, SumTree};
-
-use cognixui::{
-    units::{IntoLines, IntoPixels, Lines},
-    AppContext, EntityId, ViewHandle,
-};
-use std::collections::{HashMap, HashSet};
-
-use super::block::{BlockId, BlockSize, BlockState};
-use super::early_output::EarlyOutput;
-use super::grid::grid_handler::{FragmentBoundary, GridHandler, PossiblePath};
-use super::grid::RespectDisplayedOutput;
-use super::image_map::StoredImageMetadata;
-use super::kitty::{KittyAction, KittyResponse};
-use super::rich_content::RichContentType;
-use super::secrets::RespectObfuscatedSecrets;
-use super::{ansi::InputBufferValue, block::SerializedAIMetadata};
-
-use super::selection::ScrollDelta;
-use super::terminal_model::RangeInModel;
-use super::{ansi::Handler, grid::grid_handler::Link};
-use crate::ai::blocklist::AIBlock;
-use crate::terminal::block_list_element::GridType;
-use crate::terminal::model::blockgrid::BlockGrid;
-use crate::terminal::model::grid::Dimensions;
 use crate::terminal::model::secrets::ObfuscateSecrets;
 use crate::terminal::model::terminal_model::{BlockIndex, WithinBlock};
-use cognix_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior};
-
-use selection::BlockListSelection;
-pub use selection::SelectionRange;
+use crate::terminal::view::{InlineBannerId, InlineBannerItem, SeparatorId, WithinBlockBanner};
+use crate::terminal::{BlockPadding, ShellHost, SizeInfo, SizeUpdate};
 
 #[cfg(feature = "local_fs")]
 const RESTORED_BLOCK_SEPARATOR_HEIGHT: f64 = 1.5;
@@ -3316,7 +3302,9 @@ impl BlockList {
 
 impl ansi::Handler for BlockList {
     fn set_title(&mut self, _: Option<String>) {
-        log::error!("Handler method BlockList::set_title should never be called. This should be handled by TerminalModel.");
+        log::error!(
+            "Handler method BlockList::set_title should never be called. This should be handled by TerminalModel."
+        );
     }
 
     fn set_cursor_style(&mut self, style: Option<CursorStyle>) {
@@ -3605,11 +3593,15 @@ impl ansi::Handler for BlockList {
     }
 
     fn push_title(&mut self) {
-        log::error!("Handler method BlockList::push_title should never be called. This should be handled by TerminalModel.");
+        log::error!(
+            "Handler method BlockList::push_title should never be called. This should be handled by TerminalModel."
+        );
     }
 
     fn pop_title(&mut self) {
-        log::error!("Handler method BlockList::pop_title should never be called. This should be handled by TerminalModel.");
+        log::error!(
+            "Handler method BlockList::pop_title should never be called. This should be handled by TerminalModel."
+        );
     }
 
     fn text_area_size_pixels<W: io::Write>(&mut self, writer: &mut W) {

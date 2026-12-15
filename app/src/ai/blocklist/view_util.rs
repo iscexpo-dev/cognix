@@ -2,33 +2,21 @@
 use std::sync::LazyLock;
 
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    elements::{
-        ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize,
-        MouseStateHandle, ParentElement,
-    },
-    fonts::Weight,
-    ui_components::{
-        button::ButtonVariant,
-        components::{UiComponent, UiComponentStyles},
-        text::Span,
-    },
-    AppContext, Element, EntityId, EventContext, SingletonEntity,
+use cognixui::elements::{
+    ChildAnchor, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable, MainAxisAlignment,
+    MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
+    ParentOffsetBounds, Stack,
 };
+use cognixui::fonts::Weight;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::ui_components::text::Span;
+use cognixui::{AppContext, Element, EntityId, EventContext, SingletonEntity};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 
-use crate::{
-    themes::theme::{AnsiColorIdentifier, CognixTheme, Fill},
-    ui_components::icons::Icon,
-};
-
-use cognixui::elements::ChildAnchor;
-use cognixui::elements::Hoverable;
-use cognixui::elements::OffsetPositioning;
-use cognixui::elements::ParentAnchor;
-use cognixui::elements::ParentOffsetBounds;
-use cognixui::elements::Stack;
+use crate::themes::theme::{AnsiColorIdentifier, CognixTheme, Fill};
+use crate::ui_components::icons::Icon;
 
 const PROVIDER_BUTTON_ICON_SIZE: f32 = 14.;
 const PROVIDER_BUTTON_ICON_TEXT_GAP: f32 = 8.;
@@ -182,10 +170,12 @@ where
 {
     let theme = appearance.theme();
     let font_color = theme.foreground().into_solid();
-    let mut label_children = vec![ConstrainedBox::new(icon.to_cognixui_icon(color).finish())
-        .with_width(PROVIDER_BUTTON_ICON_SIZE)
-        .with_height(PROVIDER_BUTTON_ICON_SIZE)
-        .finish()];
+    let mut label_children = vec![
+        ConstrainedBox::new(icon.to_cognixui_icon(color).finish())
+            .with_width(PROVIDER_BUTTON_ICON_SIZE)
+            .with_height(PROVIDER_BUTTON_ICON_SIZE)
+            .finish(),
+    ];
     label_children.push(
         Container::new(
             Span::new(

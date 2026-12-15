@@ -6,14 +6,16 @@
 //! Windows 10/11. It doesn't require admin elevation and is scoped to the
 //! current user, matching the UX of macOS's `SMAppService`.
 
-use crate::report_if_error;
-use crate::terminal::general_settings::GeneralSettings;
+use std::path::{Path, PathBuf};
+
 use ::settings::Setting;
 use cognix_core::channel::ChannelState;
 use cognixui::{AppContext, SingletonEntity};
-use std::path::{Path, PathBuf};
-use winreg::enums::{HKEY_CURRENT_USER, KEY_SET_VALUE};
 use winreg::RegKey;
+use winreg::enums::{HKEY_CURRENT_USER, KEY_SET_VALUE};
+
+use crate::report_if_error;
+use crate::terminal::general_settings::GeneralSettings;
 
 /// The registry subkey Windows scans on sign-in to launch per-user startup apps.
 const RUN_SUBKEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -63,9 +65,11 @@ pub(super) fn maybe_register_app_as_login_item(ctx: &mut AppContext) {
                 }
             },
             |settings, app_added_as_login_item, ctx| {
-                report_if_error!(settings
-                    .app_added_as_login_item
-                    .set_value(app_added_as_login_item, ctx));
+                report_if_error!(
+                    settings
+                        .app_added_as_login_item
+                        .set_value(app_added_as_login_item, ctx)
+                );
             },
         );
     });

@@ -1,83 +1,22 @@
-use super::directory_color_add_picker::{DirectoryColorAddPicker, DirectoryColorAddPickerEvent};
-use super::settings_page::{
-    AdditionalInfo, Category, LocalOnlyIconState, MatchData, PageType, SettingsWidget,
-    CONTENT_FONT_SIZE,
-};
-use super::{flags, SettingsSection};
-use super::{
-    settings_page::{
-        build_reset_button, render_body_item, render_body_item_label, render_dropdown_item,
-        SettingsPageEvent, SettingsPageMeta, SettingsPageViewHandle, ToggleState, HEADER_PADDING,
-    },
-    SettingsAction,
-};
-use super::{SettingActionPairContexts, SettingActionPairDescriptions, ToggleSettingActionPair};
-use crate::appearance::{Appearance, AppearanceEvent};
-use crate::channel::{Channel, ChannelState};
-use crate::context_chips::prompt::PromptEvent;
-use crate::context_chips::renderer::ChipDragState;
-use crate::context_chips::{
-    prompt::Prompt, renderer::Renderer as ContextChipRenderer, ChipAvailability,
-};
-use crate::editor::{
-    EditOrigin, Event as EditorEvent, InteractionState, SingleLineEditorOptions, TextOptions,
-};
-use crate::gpu_state::{GPUState, GPUStateEvent};
-use crate::prompt::editor_modal::OpenSource as PromptEditorOpenSource;
-use crate::server::telemetry::InputUXChangeOrigin;
-use crate::settings::{
-    active_theme_kind,
-    app_icon::{AppIcon, AppIconSettings},
-    respect_system_theme, AIFontName, AppEditorSettings, CursorBlink, CursorBlinkEnabled,
-    EnforceMinimumContrast, FocusPaneOnHover, FontSettings, FontSettingsChangedEvent, InputBoxType,
-    InputModeSettings, InputModeState, MonospaceFontName, PaneSettings, ShouldDimInactivePanes,
-    ThemeSettings, UseSystemTheme, DEFAULT_MONOSPACE_FONT_NAME,
-};
-use crate::settings::{CursorDisplayType, GPUSettings, InputSettings, InputSettingsChangedEvent};
-use crate::terminal::block_list_viewport::InputMode;
-use crate::terminal::blockgrid_element::BlockGridElement;
-use crate::terminal::ligature_settings::{LigatureRenderingEnabled, LigatureSettings};
-use crate::terminal::model::blockgrid::BlockGrid;
-use crate::terminal::model::ObfuscateSecrets;
-use crate::terminal::session_settings::SessionSettings;
-use crate::terminal::settings::{
-    AltScreenPadding, AltScreenPaddingMode, Spacing, SpacingMode, TerminalSettings,
-};
-use crate::terminal::{BlockListSettings, ShowBlockDividers};
-use crate::terminal::{ShowJumpToBottomOfBlockButton, SizeInfo};
-use crate::themes::theme::{
-    self, CognixTheme, RespectSystemTheme, SelectedSystemThemes, ThemeKind,
-};
-use crate::user_config::CognixConfig;
-use crate::util::bindings;
-use crate::window_settings::{
-    BackgroundBlurRadius, BackgroundBlurTexture, BackgroundOpacity, LeftPanelVisibilityAcrossTabs,
-    OpenWindowsAtCustomSize, WindowSettings, WindowSettingsChangedEvent, ZoomLevel,
-};
-use crate::workspace::header_toolbar_editor::HeaderToolbarInlineEditor;
-use crate::workspace::tab_settings::{
-    DirectoryTabColor, PreserveActiveTabColor, ShowCodeReviewButton, ShowIndicatorsButton,
-    TabCloseButtonPosition, TabSettings, TabSettingsChangedEvent,
-    UseLatestUserPromptAsConversationTitleInTabNames, UseVerticalTabs,
-    WorkspaceDecorationVisibility,
-};
-use crate::workspace::WorkspaceAction;
-use crate::{editor::EditorView, themes::theme_chooser::ThemeChooserMode};
-use crate::{
-    features::FeatureFlag,
-    view_components::{Dropdown, DropdownItem, FilterableDropdown},
-};
-use crate::{report_error, report_if_error, themes};
-use crate::{send_telemetry_from_ctx, server::telemetry::TelemetryEvent};
+use std::borrow::Cow;
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::rc::Rc;
+
 use ::settings::{Setting, SettingSection, ToggleableSetting};
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_util::path::user_friendly_path;
 use cognixui::elements::{
-    Clipped, Empty, FormattedTextElement, MainAxisAlignment, MainAxisSize, Text, Wrap,
+    Align, Border, ChildView, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
+    DEFAULT_UI_LINE_HEIGHT_RATIO, Dismiss, Element, Empty, Fill, Flex, FormattedTextElement,
+    Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius,
+    Shrinkable, Text, Wrap,
 };
 use cognixui::fonts::{FamilyId, FontInfo, Weight};
 use cognixui::keymap::{ContextPredicate, FixedBinding};
-use cognixui::platform::{Cursor, FilePickerConfiguration, GraphicsBackend};
+use cognixui::platform::{Cursor, FilePickerConfiguration, GraphicsBackend, SystemTheme};
+use cognixui::rendering::ThinStrokes;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::radio_buttons::{
@@ -86,32 +25,80 @@ use cognixui::ui_components::radio_buttons::{
 use cognixui::ui_components::slider::SliderStateHandle;
 use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::units::IntoPixels;
+use cognixui::{
+    Action, AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, UpdateModel, View,
+    ViewContext, ViewHandle, WindowId, id,
+};
 use enum_iterator::all;
-use std::borrow::Cow;
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::rc::Rc;
 
-use cognixui::id;
-use cognixui::{
-    elements::{
-        Align, Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
-        Dismiss, Element, Fill, Flex, Hoverable, MouseStateHandle, ParentElement, Radius,
-        Shrinkable, DEFAULT_UI_LINE_HEIGHT_RATIO,
-    },
-    rendering::ThinStrokes,
+use super::directory_color_add_picker::{DirectoryColorAddPicker, DirectoryColorAddPickerEvent};
+use super::settings_page::{
+    AdditionalInfo, CONTENT_FONT_SIZE, Category, HEADER_PADDING, LocalOnlyIconState, MatchData,
+    PageType, SettingsPageEvent, SettingsPageMeta, SettingsPageViewHandle, SettingsWidget,
+    ToggleState, build_reset_button, render_body_item, render_body_item_label,
+    render_dropdown_item,
 };
-use cognixui::{platform::SystemTheme, Action};
-use cognixui::{
-    AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, UpdateModel, View,
-    ViewContext, ViewHandle, WindowId,
+use super::{
+    SettingActionPairContexts, SettingActionPairDescriptions, SettingsAction, SettingsSection,
+    ToggleSettingActionPair, flags,
 };
-
-use crate::settings::UseThinStrokes;
-use crate::ui_components::color_dot::{render_color_dot, TAB_COLOR_OPTIONS};
+use crate::appearance::{Appearance, AppearanceEvent};
+use crate::channel::{Channel, ChannelState};
+use crate::context_chips::ChipAvailability;
+use crate::context_chips::prompt::{Prompt, PromptEvent};
+use crate::context_chips::renderer::{ChipDragState, Renderer as ContextChipRenderer};
+use crate::editor::{
+    EditOrigin, EditorView, Event as EditorEvent, InteractionState, SingleLineEditorOptions,
+    TextOptions,
+};
+use crate::features::FeatureFlag;
+use crate::gpu_state::{GPUState, GPUStateEvent};
+use crate::prompt::editor_modal::OpenSource as PromptEditorOpenSource;
+use crate::server::telemetry::{InputUXChangeOrigin, TelemetryEvent};
+use crate::settings::app_icon::{AppIcon, AppIconSettings};
+use crate::settings::{
+    AIFontName, AppEditorSettings, CursorBlink, CursorBlinkEnabled, CursorDisplayType,
+    DEFAULT_MONOSPACE_FONT_NAME, EnforceMinimumContrast, FocusPaneOnHover, FontSettings,
+    FontSettingsChangedEvent, GPUSettings, InputBoxType, InputModeSettings, InputModeState,
+    InputSettings, InputSettingsChangedEvent, MonospaceFontName, PaneSettings,
+    ShouldDimInactivePanes, ThemeSettings, UseSystemTheme, UseThinStrokes, active_theme_kind,
+    respect_system_theme,
+};
+use crate::terminal::block_list_viewport::InputMode;
+use crate::terminal::blockgrid_element::BlockGridElement;
+use crate::terminal::ligature_settings::{LigatureRenderingEnabled, LigatureSettings};
+use crate::terminal::model::ObfuscateSecrets;
+use crate::terminal::model::blockgrid::BlockGrid;
+use crate::terminal::session_settings::SessionSettings;
+use crate::terminal::settings::{
+    AltScreenPadding, AltScreenPaddingMode, Spacing, SpacingMode, TerminalSettings,
+};
+use crate::terminal::{
+    BlockListSettings, ShowBlockDividers, ShowJumpToBottomOfBlockButton, SizeInfo,
+};
+use crate::themes::theme::{
+    self, CognixTheme, RespectSystemTheme, SelectedSystemThemes, ThemeKind,
+};
+use crate::themes::theme_chooser::ThemeChooserMode;
+use crate::ui_components::color_dot::{TAB_COLOR_OPTIONS, render_color_dot};
 use crate::ui_components::icons::Icon;
+use crate::user_config::CognixConfig;
+use crate::util::bindings;
 use crate::view_components::action_button::{ActionButton, ButtonSize, NakedTheme};
+use crate::view_components::{Dropdown, DropdownItem, FilterableDropdown};
+use crate::window_settings::{
+    BackgroundBlurRadius, BackgroundBlurTexture, BackgroundOpacity, LeftPanelVisibilityAcrossTabs,
+    OpenWindowsAtCustomSize, WindowSettings, WindowSettingsChangedEvent, ZoomLevel,
+};
+use crate::workspace::WorkspaceAction;
+use crate::workspace::header_toolbar_editor::HeaderToolbarInlineEditor;
+use crate::workspace::tab_settings::{
+    DirectoryTabColor, PreserveActiveTabColor, ShowCodeReviewButton, ShowIndicatorsButton,
+    TabCloseButtonPosition, TabSettings, TabSettingsChangedEvent,
+    UseLatestUserPromptAsConversationTitleInTabNames, UseVerticalTabs,
+    WorkspaceDecorationVisibility,
+};
+use crate::{report_error, report_if_error, send_telemetry_from_ctx, themes};
 
 const FONT_SIZE_INPUT_BOX_WIDTH: f32 = 80.;
 const NOTEBOOK_FONT_SIZE_INPUT_BOX_WIDTH: f32 = 50.;
@@ -220,29 +207,33 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
         flags::DIM_INACTIVE_PANES_FLAG,
     ));
 
-    app.register_fixed_bindings(vec![FixedBinding::empty(
-        "Start Input at the Top".to_string(),
-        builder(SettingsAction::AppearancePageToggle(
-            AppearancePageAction::SetInputMode {
-                new_mode: InputMode::Waterfall,
-                from_binding: true,
-            },
-        )),
-        context.to_owned(),
-    )
-    .with_group(bindings::BindingGroup::Settings.as_str())]);
+    app.register_fixed_bindings(vec![
+        FixedBinding::empty(
+            "Start Input at the Top".to_string(),
+            builder(SettingsAction::AppearancePageToggle(
+                AppearancePageAction::SetInputMode {
+                    new_mode: InputMode::Waterfall,
+                    from_binding: true,
+                },
+            )),
+            context.to_owned(),
+        )
+        .with_group(bindings::BindingGroup::Settings.as_str()),
+    ]);
 
-    app.register_fixed_bindings(vec![FixedBinding::empty(
-        "Pin Input to the Top".to_string(),
-        builder(SettingsAction::AppearancePageToggle(
-            AppearancePageAction::SetInputMode {
-                new_mode: InputMode::PinnedToTop,
-                from_binding: true,
-            },
-        )),
-        context.to_owned(),
-    )
-    .with_group(bindings::BindingGroup::Settings.as_str())]);
+    app.register_fixed_bindings(vec![
+        FixedBinding::empty(
+            "Pin Input to the Top".to_string(),
+            builder(SettingsAction::AppearancePageToggle(
+                AppearancePageAction::SetInputMode {
+                    new_mode: InputMode::PinnedToTop,
+                    from_binding: true,
+                },
+            )),
+            context.to_owned(),
+        )
+        .with_group(bindings::BindingGroup::Settings.as_str()),
+    ]);
 
     app.register_fixed_bindings(vec![FixedBinding::empty(
         "Pin Input to the Bottom".to_string(),
@@ -256,14 +247,16 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
     )]);
 
     // Add command palette entry for toggling between Cognix and Classic input modes
-    app.register_fixed_bindings(vec![FixedBinding::empty(
-        "Toggle Input Mode (Cognix/Classic)".to_string(),
-        builder(SettingsAction::AppearancePageToggle(
-            AppearancePageAction::ToggleInputMode,
-        )),
-        context.to_owned(),
-    )
-    .with_group(bindings::BindingGroup::Settings.as_str())]);
+    app.register_fixed_bindings(vec![
+        FixedBinding::empty(
+            "Toggle Input Mode (Cognix/Classic)".to_string(),
+            builder(SettingsAction::AppearancePageToggle(
+                AppearancePageAction::ToggleInputMode,
+            )),
+            context.to_owned(),
+        )
+        .with_group(bindings::BindingGroup::Settings.as_str()),
+    ]);
 
     toggle_binding_pairs.push(
         ToggleSettingActionPair::new(
@@ -535,9 +528,11 @@ impl TypedActionView for AppearanceSettingsPageView {
             SetFontWeight(value) => self.set_font_weight(*value, ctx),
             ToggleMatchNotebookToMonospaceFontSize => {
                 FontSettings::handle(ctx).update(ctx, |font_settings, ctx| {
-                    report_if_error!(font_settings
-                        .match_notebook_to_monospace_font_size
-                        .toggle_and_save_value(ctx));
+                    report_if_error!(
+                        font_settings
+                            .match_notebook_to_monospace_font_size
+                            .toggle_and_save_value(ctx)
+                    );
                 });
             }
             ToggleMatchAIToTerminalFontFamily => self.toggle_match_ai_font_to_terminal_font(ctx),
@@ -549,17 +544,21 @@ impl TypedActionView for AppearanceSettingsPageView {
             SetAIFontFamily(name) => {
                 self.set_ai_font_family(name, ctx);
                 FontSettings::handle(ctx).update(ctx, |font_settings, ctx| {
-                    report_if_error!(font_settings
-                        .match_ai_font_to_terminal_font
-                        .set_value(false, ctx));
+                    report_if_error!(
+                        font_settings
+                            .match_ai_font_to_terminal_font
+                            .set_value(false, ctx)
+                    );
                 });
             }
             SetThinStrokes(value) => self.set_thin_strokes(value, ctx),
             SetEnforceMinimumContrast(value) => {
                 FontSettings::handle(ctx).update(ctx, |font_settings, ctx| {
-                    report_if_error!(font_settings
-                        .enforce_minimum_contrast
-                        .set_value(*value, ctx,));
+                    report_if_error!(
+                        font_settings
+                            .enforce_minimum_contrast
+                            .set_value(*value, ctx,)
+                    );
                 });
             }
             SetWorkspaceDecorationVisibility(value) => {
@@ -620,9 +619,11 @@ impl TypedActionView for AppearanceSettingsPageView {
             }
             UpdateAltScreenPaddingMode(new_mode) => {
                 TerminalSettings::handle(ctx).update(ctx, |terminal_settings, ctx| {
-                    report_if_error!(terminal_settings
-                        .alt_screen_padding
-                        .set_value(*new_mode, ctx));
+                    report_if_error!(
+                        terminal_settings
+                            .alt_screen_padding
+                            .set_value(*new_mode, ctx)
+                    );
                 });
                 self.set_alt_screen_padding_editor_text(ctx);
                 send_telemetry_from_ctx!(
@@ -1584,9 +1585,11 @@ impl AppearanceSettingsPageView {
                             let new_mode = AltScreenPaddingMode::Custom {
                                 uniform_padding: padding.into_pixels(),
                             };
-                            report_if_error!(terminal_settings
-                                .alt_screen_padding
-                                .set_value(new_mode, ctx));
+                            report_if_error!(
+                                terminal_settings
+                                    .alt_screen_padding
+                                    .set_value(new_mode, ctx)
+                            );
                             send_telemetry_from_ctx!(
                                 TelemetryEvent::UpdateAltScreenPaddingMode { new_mode },
                                 ctx
@@ -1710,9 +1713,11 @@ impl AppearanceSettingsPageView {
         if let Ok(num) = user_input.parse::<usize>() {
             if (MIN_FONT_SIZE..=MAX_FONT_SIZE).contains(&num) {
                 FontSettings::handle(ctx).update(ctx, |font_settings, ctx| {
-                    report_if_error!(font_settings
-                        .monospace_font_size
-                        .set_value(num as f32, ctx,));
+                    report_if_error!(
+                        font_settings
+                            .monospace_font_size
+                            .set_value(num as f32, ctx,)
+                    );
                 });
             }
         }
@@ -1750,9 +1755,11 @@ impl AppearanceSettingsPageView {
             );
         }
         WindowSettings::handle(ctx).update(ctx, |window_settings, ctx| {
-            report_if_error!(window_settings
-                .background_opacity
-                .set_value(opacity_value as u8, ctx));
+            report_if_error!(
+                window_settings
+                    .background_opacity
+                    .set_value(opacity_value as u8, ctx)
+            );
         });
         ctx.notify();
     }
@@ -1776,9 +1783,11 @@ impl AppearanceSettingsPageView {
             .set_all_windows_background_blur_radius(blur_value as u8);
 
         WindowSettings::handle(ctx).update(ctx, |window_settings, ctx| {
-            report_if_error!(window_settings
-                .background_blur_radius
-                .set_value(blur_value as u8, ctx));
+            report_if_error!(
+                window_settings
+                    .background_blur_radius
+                    .set_value(blur_value as u8, ctx)
+            );
         });
         ctx.notify()
     }
@@ -1796,9 +1805,11 @@ impl AppearanceSettingsPageView {
         );
 
         FontSettings::handle(ctx).update(ctx, |font_settings, ctx| {
-            report_if_error!(font_settings
-                .line_height_ratio
-                .set_value(DEFAULT_UI_LINE_HEIGHT_RATIO, ctx));
+            report_if_error!(
+                font_settings
+                    .line_height_ratio
+                    .set_value(DEFAULT_UI_LINE_HEIGHT_RATIO, ctx)
+            );
         });
     }
 
@@ -1821,9 +1832,11 @@ impl AppearanceSettingsPageView {
 
             if (MIN_LINE_SPACING..=MAX_LINE_SPACING).contains(&new_line_height) {
                 FontSettings::handle(ctx).update(ctx, |font_settings, ctx| {
-                    report_if_error!(font_settings
-                        .line_height_ratio
-                        .set_value(new_line_height, ctx));
+                    report_if_error!(
+                        font_settings
+                            .line_height_ratio
+                            .set_value(new_line_height, ctx)
+                    );
                 });
             }
         }
@@ -1837,9 +1850,11 @@ impl AppearanceSettingsPageView {
                 TelemetryEvent::ToggleNewWindowsAtCustomSize { enabled: new_val },
                 ctx
             );
-            report_if_error!(window_settings
-                .open_windows_at_custom_size
-                .set_value(new_val, ctx));
+            report_if_error!(
+                window_settings
+                    .open_windows_at_custom_size
+                    .set_value(new_val, ctx)
+            );
         });
         ctx.notify();
     }
@@ -1847,9 +1862,11 @@ impl AppearanceSettingsPageView {
     fn set_new_windows_num_columns(&mut self, columns: u16, ctx: &mut ViewContext<Self>) {
         WindowSettings::handle(ctx).update(ctx, |window_settings, ctx| {
             send_telemetry_from_ctx!(TelemetryEvent::SetNewWindowsAtCustomSize, ctx);
-            report_if_error!(window_settings
-                .new_windows_num_columns
-                .set_value(columns, ctx));
+            report_if_error!(
+                window_settings
+                    .new_windows_num_columns
+                    .set_value(columns, ctx)
+            );
         });
     }
 
@@ -2027,9 +2044,11 @@ impl AppearanceSettingsPageView {
 
     pub fn set_font_family(&mut self, name: &str, ctx: &mut ViewContext<Self>) {
         FontSettings::handle(ctx).update(ctx, |font_settings, ctx| {
-            report_if_error!(font_settings
-                .monospace_font_name
-                .set_value(name.to_string(), ctx));
+            report_if_error!(
+                font_settings
+                    .monospace_font_name
+                    .set_value(name.to_string(), ctx)
+            );
             if *font_settings.match_ai_font_to_terminal_font.value() {
                 report_if_error!(font_settings.ai_font_name.set_value(name.to_string(), ctx))
             }
@@ -2038,9 +2057,11 @@ impl AppearanceSettingsPageView {
 
     pub fn toggle_match_ai_font_to_terminal_font(&mut self, ctx: &mut ViewContext<Self>) {
         FontSettings::handle(ctx).update(ctx, |font_settings, ctx| {
-            report_if_error!(font_settings
-                .match_ai_font_to_terminal_font
-                .toggle_and_save_value(ctx));
+            report_if_error!(
+                font_settings
+                    .match_ai_font_to_terminal_font
+                    .toggle_and_save_value(ctx)
+            );
             if *font_settings.match_ai_font_to_terminal_font.value() {
                 let font_name = font_settings.monospace_font_name.value().clone();
                 self.ai_font_family_dropdown.update(ctx, |dropdown, ctx| {
@@ -2086,9 +2107,11 @@ impl AppearanceSettingsPageView {
             ctx
         );
         ctx.update_model(&block_list_settings, move |block_list_settings, ctx| {
-            report_if_error!(block_list_settings
-                .show_jump_to_bottom_of_block_button
-                .set_value(new_value, ctx));
+            report_if_error!(
+                block_list_settings
+                    .show_jump_to_bottom_of_block_button
+                    .set_value(new_value, ctx)
+            );
         });
     }
 
@@ -2100,18 +2123,22 @@ impl AppearanceSettingsPageView {
             ctx
         );
         ctx.update_model(&block_list_settings, move |block_list_settings, ctx| {
-            report_if_error!(block_list_settings
-                .show_block_dividers
-                .set_value(new_value, ctx));
+            report_if_error!(
+                block_list_settings
+                    .show_block_dividers
+                    .set_value(new_value, ctx)
+            );
         });
     }
 
     pub fn toggle_compact_mode(&mut self, ctx: &mut ViewContext<Self>) {
         TerminalSettings::handle(ctx).update(ctx, |terminal_settings, ctx| {
             let current_value = *terminal_settings.spacing_mode.value();
-            report_if_error!(terminal_settings
-                .spacing_mode
-                .set_value(current_value.other_mode(), ctx));
+            report_if_error!(
+                terminal_settings
+                    .spacing_mode
+                    .set_value(current_value.other_mode(), ctx)
+            );
         });
     }
 
@@ -2154,18 +2181,22 @@ impl AppearanceSettingsPageView {
         ctx.windows()
             .set_all_windows_background_blur_texture(!blur_enabled);
         WindowSettings::handle(ctx).update(ctx, |window_settings, ctx| {
-            report_if_error!(window_settings
-                .background_blur_texture
-                .toggle_and_save_value(ctx));
+            report_if_error!(
+                window_settings
+                    .background_blur_texture
+                    .toggle_and_save_value(ctx)
+            );
         });
         ctx.notify();
     }
 
     pub fn toggle_left_panel_visibility(&mut self, ctx: &mut ViewContext<Self>) {
         WindowSettings::handle(ctx).update(ctx, |window_settings, ctx| {
-            report_if_error!(window_settings
-                .left_panel_visibility_across_tabs
-                .toggle_and_save_value(ctx));
+            report_if_error!(
+                window_settings
+                    .left_panel_visibility_across_tabs
+                    .toggle_and_save_value(ctx)
+            );
         });
         ctx.notify();
     }
@@ -2217,9 +2248,11 @@ impl AppearanceSettingsPageView {
             // Selecting classic mode must also enable honor_ps1 so the mode takes
             // effect immediately (input_type() requires honor_ps1 to return classic).
             SessionSettings::handle(ctx).update(ctx, |session_settings, ctx| {
-                report_if_error!(session_settings
-                    .honor_ps1
-                    .set_value(new_type == InputBoxType::Classic, ctx));
+                report_if_error!(
+                    session_settings
+                        .honor_ps1
+                        .set_value(new_type == InputBoxType::Classic, ctx)
+                );
             });
 
             ctx.notify();
@@ -2240,9 +2273,11 @@ impl AppearanceSettingsPageView {
 
     fn set_cursor_type(&mut self, new_cursor_type: CursorDisplayType, ctx: &mut ViewContext<Self>) {
         AppEditorSettings::handle(ctx).update(ctx, |app_editor_settings, ctx| {
-            report_if_error!(app_editor_settings
-                .cursor_display_type
-                .set_value(new_cursor_type, ctx));
+            report_if_error!(
+                app_editor_settings
+                    .cursor_display_type
+                    .set_value(new_cursor_type, ctx)
+            );
             send_telemetry_from_ctx!(
                 TelemetryEvent::CursorDisplayType {
                     cursor: new_cursor_type.to_string(),
@@ -2276,9 +2311,11 @@ impl AppearanceSettingsPageView {
         let new_value = !*tab_settings.as_ref(ctx).show_code_review_button.value();
 
         ctx.update_model(&tab_settings, move |tab_settings, ctx| {
-            report_if_error!(tab_settings
-                .show_code_review_button
-                .set_value(new_value, ctx));
+            report_if_error!(
+                tab_settings
+                    .show_code_review_button
+                    .set_value(new_value, ctx)
+            );
         });
     }
 
@@ -2287,9 +2324,11 @@ impl AppearanceSettingsPageView {
         let new_value = !*tab_settings.as_ref(ctx).preserve_active_tab_color.value();
 
         ctx.update_model(&tab_settings, move |tab_settings, ctx| {
-            report_if_error!(tab_settings
-                .preserve_active_tab_color
-                .set_value(new_value, ctx));
+            report_if_error!(
+                tab_settings
+                    .preserve_active_tab_color
+                    .set_value(new_value, ctx)
+            );
         });
 
         send_telemetry_from_ctx!(
@@ -2312,9 +2351,11 @@ impl AppearanceSettingsPageView {
         ctx: &mut ViewContext<Self>,
     ) {
         TabSettings::handle(ctx).update(ctx, |settings, ctx| {
-            report_if_error!(settings
-                .use_latest_user_prompt_as_conversation_title_in_tab_names
-                .toggle_and_save_value(ctx));
+            report_if_error!(
+                settings
+                    .use_latest_user_prompt_as_conversation_title_in_tab_names
+                    .toggle_and_save_value(ctx)
+            );
         });
     }
 
@@ -2326,9 +2367,11 @@ impl AppearanceSettingsPageView {
     ) {
         let previous_value = TabSettings::handle(ctx).update(ctx, |tab_settings, ctx| {
             let prev_value = *tab_settings.workspace_decoration_visibility.value();
-            report_if_error!(tab_settings
-                .workspace_decoration_visibility
-                .set_value(new_value, ctx));
+            report_if_error!(
+                tab_settings
+                    .workspace_decoration_visibility
+                    .set_value(new_value, ctx)
+            );
             prev_value
         });
         send_telemetry_from_ctx!(
@@ -2346,9 +2389,11 @@ impl AppearanceSettingsPageView {
             TabSettings::handle(ctx).update(ctx, |tab_settings, ctx| {
                 let previous_value = *tab_settings.workspace_decoration_visibility.value();
                 let new_value = previous_value.toggled();
-                report_if_error!(tab_settings
-                    .workspace_decoration_visibility
-                    .set_value(new_value, ctx));
+                report_if_error!(
+                    tab_settings
+                        .workspace_decoration_visibility
+                        .set_value(new_value, ctx)
+                );
                 (new_value, previous_value)
             });
         send_telemetry_from_ctx!(
@@ -2488,9 +2533,11 @@ impl AppearanceSettingsPageView {
                 .value();
 
             ligature_settings.update(ctx, |settings, ctx| {
-                report_if_error!(settings
-                    .ligature_rendering_enabled
-                    .set_value(new_value, ctx));
+                report_if_error!(
+                    settings
+                        .ligature_rendering_enabled
+                        .set_value(new_value, ctx)
+                );
             });
 
             send_telemetry_from_ctx!(

@@ -1,3 +1,12 @@
+use cognix_core::ui::appearance::Appearance;
+use cognixui::elements::{Empty, MouseStateHandle};
+use cognixui::platform::WindowStyle;
+use cognixui::{
+    AddSingletonModel, App, AppContext, Element, Entity, SingletonEntity, TypedActionView, View,
+    WindowId,
+};
+use url::Url;
+
 use super::{
     EnvironmentFormInitArgs, EnvironmentFormValues, GithubAuthRedirectTarget, SuggestImageState,
     UpdateEnvironmentForm, UpdateEnvironmentFormAction,
@@ -7,9 +16,10 @@ use crate::ai::cloud_environments::GithubRepo;
 use crate::auth::AuthStateProvider;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::network::NetworkStatus;
+use crate::server::cloud_objects::update_manager::UpdateManager;
 use crate::server::ids::{ClientId, SyncId};
 use crate::server::server_api::ServerApiProvider;
-use crate::server::{cloud_objects::update_manager::UpdateManager, sync_queue::SyncQueue};
+use crate::server::sync_queue::SyncQueue;
 use crate::settings::PrivacySettings;
 use crate::settings_view::keybindings::KeybindingChangedNotifier;
 use crate::test_util::settings::initialize_settings_for_tests;
@@ -17,14 +27,6 @@ use crate::workspaces::team::Team;
 use crate::workspaces::team_tester::TeamTesterStatus;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 use crate::workspaces::workspace::Workspace;
-use cognix_core::ui::appearance::Appearance;
-use cognixui::elements::{Empty, MouseStateHandle};
-use cognixui::platform::WindowStyle;
-use cognixui::{
-    AddSingletonModel, App, AppContext, Element, Entity, SingletonEntity, TypedActionView, View,
-    WindowId,
-};
-use url::Url;
 
 #[test]
 fn test_parse_repo_input_owner_repo() {
@@ -85,9 +87,11 @@ fn test_build_auth_url_with_next_overrides_existing() {
         next_values.pop(),
         Some("cognixdev://settings/environments".to_string())
     );
-    assert!(parsed
-        .query_pairs()
-        .any(|(key, value)| key == "foo" && value == "bar"));
+    assert!(
+        parsed
+            .query_pairs()
+            .any(|(key, value)| key == "foo" && value == "bar")
+    );
 }
 
 #[test]
@@ -879,8 +883,8 @@ fn test_render_docker_image_field_shows_github_auth_required_message() {
 }
 
 #[test]
-fn test_create_environment_form_with_team_can_toggle_share_with_team_and_renders_warning_when_disabled(
-) {
+fn test_create_environment_form_with_team_can_toggle_share_with_team_and_renders_warning_when_disabled()
+ {
     App::test((), |mut app| async move {
         init_update_environment_form_test_models(&mut app);
         let window_id = create_test_window(&mut app);

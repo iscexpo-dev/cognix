@@ -1,27 +1,30 @@
+use cognix_core::features::FeatureFlag;
+use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui_core::elements::{
+    Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
+    Flex, FormattedTextElement, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
+    ParentElement, Radius,
+};
+use cognixui_core::fonts::Weight;
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::platform::Cursor;
+use cognixui_core::prelude::Align;
+use cognixui_core::text_layout::TextAlignment;
+use cognixui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
+use cognixui_core::{
+    AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
+    ViewContext,
+};
+use ui_components::{Component as _, Options as _, button};
+
 use super::OnboardingSlide;
 use crate::model::OnboardingStateModel;
 use crate::slides::{bottom_nav, layout, slide_content};
 use crate::visuals::{intention_terminal_visual, intention_visual};
-use crate::{OnboardingIntention, AI_FEATURES};
-use cognix_core::features::FeatureFlag;
-use cognix_core::ui::theme::Fill;
-use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors, Icon};
-use cognixui_core::prelude::Align;
-use cognixui_core::{
-    elements::{
-        Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
-        CrossAxisAlignment, Flex, FormattedTextElement, Hoverable, MainAxisAlignment, MainAxisSize,
-        MouseStateHandle, ParentElement, Radius,
-    },
-    fonts::Weight,
-    keymap::Keystroke,
-    platform::Cursor,
-    text_layout::TextAlignment,
-    ui_components::components::{UiComponent as _, UiComponentStyles},
-    AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
-    ViewContext,
-};
-use ui_components::{button, Component as _, Options as _};
+use crate::{AI_FEATURES, OnboardingIntention};
 
 #[derive(Debug, Clone)]
 pub enum IntentionSlideAction {
@@ -421,11 +424,7 @@ impl IntentionSlide {
 
         let is_terminal = selected_index == 1;
         let (step_index, step_count) = if new_settings_modes {
-            if is_terminal {
-                (0, 4)
-            } else {
-                (0, 5)
-            }
+            if is_terminal { (0, 4) } else { (0, 5) }
         } else {
             (1, 4)
         };

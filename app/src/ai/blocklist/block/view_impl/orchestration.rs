@@ -1,21 +1,23 @@
 //! Rendering functions for orchestration-related output items (messaging & agent management).
 
 use cognixui::elements::{
-    ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Flex, Hoverable,
-    MouseStateHandle, ParentElement, Radius, Text,
+    ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Flex, FormattedTextElement,
+    Hoverable, MouseStateHandle, ParentElement, Radius, Text,
 };
 use cognixui::platform::Cursor;
 use cognixui::{AppContext, Element, SingletonEntity};
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use pathfinder_color::ColorU;
 
-use cognixui::elements::FormattedTextElement;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-
+use super::WithContentItemSpacing;
+use super::common::render_scrollable_collapsible_content;
+use super::output::{Props, action_icon};
 use crate::ai::agent::conversation::{AIConversation, AIConversationId, ConversationStatus};
 use crate::ai::agent::{
     AIAgentActionId, AIAgentActionResultType, MessageId, ReceivedMessageDisplay,
     SendMessageToAgentResult, StartAgentExecutionMode, StartAgentResult,
 };
+use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::ai::blocklist::action_model::AIActionStatus;
 use crate::ai::blocklist::agent_view::orchestration_conversation_links::{
     conversation_id_for_agent_id, conversation_navigation_card_with_icon,
@@ -29,15 +31,10 @@ use crate::ai::blocklist::inline_action::inline_action_icons::{self, icon_size};
 use crate::ai::blocklist::inline_action::requested_action::{
     render_requested_action_row, render_requested_action_row_for_text,
 };
-use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::appearance::Appearance;
 use crate::terminal::view::TerminalAction;
 use crate::ui_components::blended_colors;
 use crate::ui_components::icons::Icon;
-
-use super::common::render_scrollable_collapsible_content;
-use super::output::{action_icon, Props};
-use super::WithContentItemSpacing;
 
 const GENERATING_TITLE_PLACEHOLDER: &str = "Generating title...";
 const ORCHESTRATION_COLLAPSED_MAX_HEIGHT: f32 = 200.;

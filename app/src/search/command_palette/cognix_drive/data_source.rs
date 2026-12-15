@@ -1,3 +1,7 @@
+use std::collections::HashMap;
+
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+
 use super::env_var_collection_search_item::EnvVarCollectionSearchItem;
 use super::notebook_search_item::NotebookSearchItem;
 use super::workflow_search_item::WorkflowSearchItem;
@@ -8,18 +12,16 @@ use crate::cloud_object::{
 use crate::drive::folders::CloudFolder;
 use crate::env_vars::CloudEnvVarCollection;
 use crate::notebooks::CloudNotebook;
+use crate::search::QueryFilter;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
 use crate::search::data_source::{DataSourceSearchError, Query, QueryResult};
 use crate::search::env_var_collections::fuzzy_match::FuzzyMatchEnvVarCollectionResult;
 use crate::search::mixer::DataSourceRunErrorWrapper;
 use crate::search::notebooks::fuzzy_match::FuzzyMatchNotebookResult;
 use crate::search::workflows::fuzzy_match::FuzzyMatchWorkflowResult;
-use crate::search::QueryFilter;
 use crate::server::ids::{ObjectUid, SyncId};
 use crate::settings::AISettings;
 use crate::workflows::CloudWorkflow;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
-use std::collections::HashMap;
 
 /// Datasource that searches against all Cognix Drive objects
 pub struct DataSource {
@@ -541,6 +543,11 @@ impl CognixDriveSearcher for FuzzyCognixDriveSearcher {
 mod full_text_searcher {
     use std::sync::Arc;
 
+    use cognixui::r#async::executor::Background;
+    use cognixui::{AppContext, SingletonEntity};
+    use fuzzy_match::FuzzyMatchResult;
+    use itertools::Itertools;
+
     use crate::cloud_object::model::persistence::CloudModel;
     use crate::cloud_object::{
         CloudObject, CloudObjectLocation, GenericStringObjectFormat, JsonObjectType, ObjectType,
@@ -548,11 +555,11 @@ mod full_text_searcher {
     use crate::define_search_schema;
     use crate::drive::folders::CloudFolder;
     use crate::env_vars::CloudEnvVarCollection;
-    use crate::notebooks::manager::NotebookManager;
     use crate::notebooks::CloudNotebook;
+    use crate::notebooks::manager::NotebookManager;
     use crate::search::command_palette::cognix_drive::data_source::CognixDriveSearcher;
     use crate::search::command_palette::cognix_drive::env_var_collection_search_item::{
-        EnvVarCollectionSearchItem, ENV_VAR_NAME_SEPARATOR,
+        ENV_VAR_NAME_SEPARATOR, EnvVarCollectionSearchItem,
     };
     use crate::search::command_palette::cognix_drive::notebook_search_item::NotebookSearchItem;
     use crate::search::command_palette::cognix_drive::workflow_search_item::WorkflowSearchItem;
@@ -562,10 +569,6 @@ mod full_text_searcher {
     use crate::search::workflows::fuzzy_match::FuzzyMatchWorkflowResult;
     use crate::server::ids::ObjectUid;
     use crate::workflows::CloudWorkflow;
-    use cognixui::r#async::executor::Background;
-    use cognixui::{AppContext, SingletonEntity};
-    use fuzzy_match::FuzzyMatchResult;
-    use itertools::Itertools;
 
     /// Memory budget for the search index of cognix drive.
     /// Cognix could potentially have a lot of objects, so we increase it from the default of 50MB to 100MB

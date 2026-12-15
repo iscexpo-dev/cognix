@@ -1,31 +1,29 @@
 use std::any::Any;
 use std::cmp::min;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
+use std::fmt;
 use std::sync::Arc;
-use std::{collections::VecDeque, fmt};
 
 use anyhow::Result;
 use async_channel::{self, Receiver, Sender};
 use async_trait::async_trait;
 use chrono::DateTime;
+use cognix_completer::completer::{CommandExitStatus, CommandOutput};
 use cognix_core::command::ExitCode;
 use cognix_terminal::model::Point;
+use cognix_util::on_cancel::OnCancelFutureExt;
 use cognixui::r#async::block_on;
 use parking_lot::{Mutex, MutexGuard};
 
+use super::ExecuteCommandOptions;
 use crate::safe_info;
 use crate::server::datetime_ext::DateTimeExt;
-use crate::terminal::event::ExecutedExecutorCommandEvent;
-use crate::terminal::shell::{Shell, ShellType};
-use cognix_util::on_cancel::OnCancelFutureExt;
-
-use crate::terminal::model::session::command_executor::{
-    shared, CommandExecutor, ExecutorCommandEvent,
-};
 use crate::terminal::SizeInfo;
-use cognix_completer::completer::{CommandExitStatus, CommandOutput};
-
-use super::ExecuteCommandOptions;
+use crate::terminal::event::ExecutedExecutorCommandEvent;
+use crate::terminal::model::session::command_executor::{
+    CommandExecutor, ExecutorCommandEvent, shared,
+};
+use crate::terminal::shell::{Shell, ShellType};
 
 #[derive(Clone, Debug)]
 pub struct InBandCommand {
@@ -236,7 +234,11 @@ impl InBandCommandExecutor {
                         }
                     }
                 } else {
-                    log::warn!("Cached in-band command ID {} does not match ID of executed in-band command output {}", cmd.id, event.command_id);
+                    log::warn!(
+                        "Cached in-band command ID {} does not match ID of executed in-band command output {}",
+                        cmd.id,
+                        event.command_id
+                    );
                     // If the command event that we received is not for the current running command,
                     // we need to restore the command as the currently running command.
                     *current_command = Some(cmd);
@@ -329,7 +331,9 @@ impl InBandCommandExecutor {
 
                 let in_band_command = match shell.shell_type() {
                     ShellType::PowerShell => {
-                        format!("Cognix-Run-GeneratorCommand {id} '{escaped_command}' -ErrorAction Ignore")
+                        format!(
+                            "Cognix-Run-GeneratorCommand {id} '{escaped_command}' -ErrorAction Ignore"
+                        )
                     }
                     ShellType::Fish => {
                         // Add a leading space for in-band commands in fish, which omits them from

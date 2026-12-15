@@ -1,27 +1,27 @@
+use std::borrow::Cow;
+
 use anyhow::Result;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::{AnsiColor, AnsiColors, CognixTheme, Details, Fill, TerminalColors};
-use cognixui_core::fonts::{Cache, FamilyId, Weight};
-use cognixui_core::platform;
-use cognixui_core::prelude::CrossAxisAlignment;
-use cognixui_core::{
-    elements::{
-        ChildAnchor, ChildView, ConstrainedBox, Container, Flex, MainAxisAlignment, MainAxisSize,
-        OffsetPositioning, ParentElement, PositionedElementAnchor, PositionedElementOffsetBounds,
-        Rect, SavePosition, Stack,
-    },
-    ui_components::components::UiComponent,
-    AddWindowOptions, AppContext, AssetProvider, Element, Entity, SingletonEntity as _,
-    TypedActionView, View, ViewContext, ViewHandle,
+use cognixui_core::elements::{
+    ChildAnchor, ChildView, ConstrainedBox, Container, Flex, MainAxisAlignment, MainAxisSize,
+    OffsetPositioning, ParentElement, PositionedElementAnchor, PositionedElementOffsetBounds, Rect,
+    SavePosition, Stack,
 };
+use cognixui_core::fonts::{Cache, FamilyId, Weight};
+use cognixui_core::prelude::CrossAxisAlignment;
+use cognixui_core::ui_components::components::UiComponent;
+use cognixui_core::{
+    AddWindowOptions, AppContext, AssetProvider, Element, Entity, SingletonEntity as _,
+    TypedActionView, View, ViewContext, ViewHandle, platform,
+};
+use onboarding::OnboardingIntention;
 use onboarding::callout::{
     OnboardingCalloutView, OnboardingCalloutViewEvent, OnboardingKeybindings,
 };
-use onboarding::OnboardingIntention;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use rust_embed::RustEmbed;
-use std::borrow::Cow;
 
 #[derive(Clone, Copy, RustEmbed)]
 #[folder = "../../app/assets"]

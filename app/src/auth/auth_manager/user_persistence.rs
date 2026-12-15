@@ -3,9 +3,9 @@ use cognixui::AppContext;
 use cognixui_extras::secure_storage::{self, AppContextExt};
 use serde::{Deserialize, Serialize};
 
-use crate::auth::{
-    user::{AnonymousUserType, FirebaseAuthTokens, PersonalObjectLimits, UserMetadata},
-    UserUid,
+use crate::auth::UserUid;
+use crate::auth::user::{
+    AnonymousUserType, FirebaseAuthTokens, PersonalObjectLimits, UserMetadata,
 };
 
 const USER_STORAGE_KEY: &str = "User";

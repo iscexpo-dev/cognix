@@ -1,13 +1,11 @@
-use std::{borrow::Cow, rc::Rc};
+use std::borrow::Cow;
+use std::rc::Rc;
 
 use rust_embed::RustEmbed;
 
-use crate::{
-    r#async::executor::{Background, Foreground},
-    AssetProvider,
-};
-
 use super::*;
+use crate::AssetProvider;
+use crate::r#async::executor::{Background, Foreground};
 
 #[derive(Clone, Copy, RustEmbed)]
 #[folder = "test_data"]
@@ -394,12 +392,14 @@ fn test_svg_text_rasterizes_with_loaded_system_fonts() {
         panic!("Expected static image");
     };
 
-    assert!(image
-        .rgba_bytes()
-        .as_chunks::<4>()
-        .0
-        .iter()
-        .any(|pixel| pixel[3] != 0));
+    assert!(
+        image
+            .rgba_bytes()
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|pixel| pixel[3] != 0)
+    );
 }
 
 #[test]

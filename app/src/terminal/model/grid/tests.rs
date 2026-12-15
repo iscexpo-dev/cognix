@@ -3,15 +3,14 @@
 use cognix_terminal::model::grid::cell;
 use grid_handler::GridHandler;
 
+use super::*;
 use crate::features::FeatureFlag;
+use crate::terminal::SizeInfo;
 use crate::terminal::model::ansi::Handler;
 use crate::terminal::model::cell::{Cell, Flags};
 use crate::terminal::model::grid::Dimensions;
 use crate::terminal::model::index::{Point, VisiblePoint, VisibleRow};
 use crate::terminal::model::secrets::ObfuscateSecrets;
-use crate::terminal::SizeInfo;
-
-use super::*;
 
 // Scroll up moves lines upward.
 #[test]

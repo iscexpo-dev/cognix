@@ -3,7 +3,8 @@
 use std::collections::{HashMap, HashSet};
 
 use chrono::NaiveDateTime;
-use cognix_multi_agent_api::{self as api, response_event::stream_finished};
+use cognix_multi_agent_api::response_event::stream_finished;
+use cognix_multi_agent_api::{self as api};
 use diesel::prelude::*;
 use serde::{Deserialize, Deserializer, Serialize};
 
@@ -1050,6 +1051,18 @@ pub struct AgentConversationData {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct AIAgentActionId(pub String);
+
+impl From<AIAgentActionId> for ai_types::AIAgentActionId {
+    fn from(value: AIAgentActionId) -> Self {
+        Self::from(value.0)
+    }
+}
+
+impl From<ai_types::AIAgentActionId> for AIAgentActionId {
+    fn from(value: ai_types::AIAgentActionId) -> Self {
+        AIAgentActionId(String::from(value))
+    }
+}
 
 pub type TokenUsageCategory = String;
 

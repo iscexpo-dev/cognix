@@ -19,20 +19,18 @@
 //! in the entire flat storage implementation that should be keyed on anything
 //! other than content offsets is the [`rows`](Index::rows) field of the index.
 
-use std::{
-    collections::{BTreeMap, VecDeque},
-    num::NonZeroU16,
-    ops::Range,
-};
+use std::collections::{BTreeMap, VecDeque};
+use std::num::NonZeroU16;
+use std::ops::Range;
 
 use cfg_if::cfg_if;
 use get_size::GetSize;
 use string_offset::ByteOffset;
 use thiserror::Error;
 
-use crate::model::{grid::CellType, Point};
-
 use super::grapheme::Grapheme;
+use crate::model::Point;
+use crate::model::grid::CellType;
 
 #[derive(Debug, Clone, GetSize)]
 /// A structure to help index into a grid's content by (soft-wrapped) row.
@@ -455,7 +453,9 @@ pub enum ContentOffsetToPointError {
 #[derive(Debug, Error)]
 pub enum PointFromContentOffsetError {
     /// The provided offset is before the start of the first row.
-    #[error("Offset {offset} is before the start of the first row (first row starts at {first_row_offset})")]
+    #[error(
+        "Offset {offset} is before the start of the first row (first row starts at {first_row_offset})"
+    )]
     OffsetBeforeFirstRow {
         offset: ByteOffset,
         first_row_offset: ByteOffset,

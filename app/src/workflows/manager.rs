@@ -1,20 +1,21 @@
-use super::{workflow::Workflow, CloudWorkflowModel};
-use crate::{
-    cloud_object::{model::persistence::CloudModel, GenericCloudObject, Owner},
-    drive::OpenCognixDriveObjectSettings,
-    pane_group::{PaneContent, WorkflowPane},
-    safe_warn,
-    server::{
-        cloud_objects::update_manager::{
-            ObjectOperation, OperationSuccessType, UpdateManager, UpdateManagerEvent,
-        },
-        ids::{ClientId, SyncId},
-    },
-    workflows::{workflow_view::WorkflowView, WorkflowViewMode},
-    PaneViewLocator, WindowId,
-};
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
 use cognixui::{Entity, EntityId, ModelContext, SingletonEntity};
-use std::collections::{hash_map::Entry, HashMap};
+
+use super::CloudWorkflowModel;
+use super::workflow::Workflow;
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::cloud_object::{GenericCloudObject, Owner};
+use crate::drive::OpenCognixDriveObjectSettings;
+use crate::pane_group::{PaneContent, WorkflowPane};
+use crate::server::cloud_objects::update_manager::{
+    ObjectOperation, OperationSuccessType, UpdateManager, UpdateManagerEvent,
+};
+use crate::server::ids::{ClientId, SyncId};
+use crate::workflows::WorkflowViewMode;
+use crate::workflows::workflow_view::WorkflowView;
+use crate::{PaneViewLocator, WindowId, safe_warn};
 
 pub struct WorkflowManager {
     panes_by_hashed_id: HashMap<String, WorkflowPaneData>,

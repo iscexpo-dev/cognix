@@ -1,16 +1,16 @@
-use std::{cell::RefCell, collections::HashMap, rc::Rc, sync::mpsc};
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+use std::sync::mpsc;
 
 use anyhow::Result;
 
-use crate::{
-    geometry::rect::RectF,
-    geometry::vector::{vec2f, Vector2F},
-    platform::{self, WindowOptions},
-    windowing::WindowCallbacks,
-    WindowId,
-};
-
 use super::event_loop::AppEvent;
+use crate::WindowId;
+use crate::geometry::rect::RectF;
+use crate::geometry::vector::{Vector2F, vec2f};
+use crate::platform::{self, WindowOptions};
+use crate::windowing::WindowCallbacks;
 
 pub struct WindowManager {
     windows: HashMap<WindowId, Rc<Window>>,

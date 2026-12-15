@@ -1,4 +1,5 @@
-use cognixui::{keymap::Keystroke, AppContext};
+use cognixui::AppContext;
+use cognixui::keymap::Keystroke;
 use serde::{Deserialize, Serialize};
 
 pub mod tip_view;

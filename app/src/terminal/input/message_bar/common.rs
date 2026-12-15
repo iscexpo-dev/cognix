@@ -1,7 +1,6 @@
-use crate::ai::blocklist::agent_view::agent_view_bg_color;
+use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
-use cognix_core::ui::Icon;
 use cognixui::elements::{
     Border, CacheOption, Clipped, Container, CornerRadius, Element, Hoverable, Image,
     ParentElement, Radius,
@@ -12,6 +11,7 @@ use cognixui::ui_components::keyboard_shortcut::keystroke_to_keys;
 use cognixui::{AppContext, SingletonEntity};
 use pathfinder_color::ColorU;
 
+use crate::ai::blocklist::agent_view::agent_view_bg_color;
 use crate::ai::blocklist::agent_view::shortcuts::render_keystroke_with_color_overrides;
 use crate::terminal;
 use crate::terminal::input::message_bar::{ChipHorizontalAlignment, Message, MessageItem};

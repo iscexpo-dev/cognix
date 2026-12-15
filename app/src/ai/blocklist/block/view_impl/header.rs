@@ -2,31 +2,26 @@
 //! when the query was submitted.
 use cognix_core::features::FeatureFlag;
 use cognix_util::path::user_friendly_path;
-use cognixui::elements::MouseStateHandle;
-use cognixui::elements::{ChildView, Hoverable, SavePosition};
-use cognixui::platform::Cursor;
-use cognixui::EntityId;
-use cognixui::{
-    elements::{
-        ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisAlignment,
-        MainAxisSize, ParentElement, Radius, Text,
-    },
-    AppContext, Element, SingletonEntity, ViewHandle,
+use cognixui::elements::{
+    ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable,
+    Icon as ElementIcon, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius,
+    SavePosition, Text,
 };
+use cognixui::platform::Cursor;
+use cognixui::{AppContext, Element, EntityId, SingletonEntity, ViewHandle};
 
-use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::agent::AIAgentExchangeId;
+use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::blocklist::block::DirectoryContext;
 use crate::ai::blocklist::{
     get_ai_block_overflow_menu_element_position_id, get_attached_blocks_chip_element_position_id,
 };
 use crate::appearance::Appearance;
 use crate::terminal::block_list_element::render_hoverable_block_button;
-use crate::terminal::view::{TerminalAction, COGNIX_PROMPT_HEIGHT_LINES};
+use crate::terminal::view::{COGNIX_PROMPT_HEIGHT_LINES, TerminalAction};
 use crate::ui_components::blended_colors;
 use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::ActionButton;
-use cognixui::elements::Icon as ElementIcon;
 
 /// Data required to render the AI block header.
 pub(super) struct Props<'a> {

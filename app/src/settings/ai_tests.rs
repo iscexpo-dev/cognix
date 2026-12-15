@@ -1,11 +1,10 @@
-use super::*;
-use crate::{
-    ai::request_usage_model::{RequestLimitInfo, RequestLimitRefreshDuration},
-    test_util::settings::initialize_settings_for_tests,
-};
 use chrono::Utc;
 use cognix_graphql::scalars::time::ServerTimestamp;
 use cognixui::{App, SingletonEntity};
+
+use super::*;
+use crate::ai::request_usage_model::{RequestLimitInfo, RequestLimitRefreshDuration};
+use crate::test_util::settings::initialize_settings_for_tests;
 
 fn create_test_request_limit_info(
     limit: usize,
@@ -360,9 +359,11 @@ fn test_toolbar_command_map_matched_agent() {
         map.insert("^custom-tool".to_string(), String::new());
 
         AISettings::handle(&app).update(&mut app, |settings, ctx| {
-            report_if_error!(settings
-                .cli_agent_footer_enabled_commands
-                .set_value(ToolbarCommandMap::new(map), ctx));
+            report_if_error!(
+                settings
+                    .cli_agent_footer_enabled_commands
+                    .set_value(ToolbarCommandMap::new(map), ctx)
+            );
         });
 
         app.read(|ctx| {

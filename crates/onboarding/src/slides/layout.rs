@@ -1,15 +1,15 @@
+use cognixui_core::assets::asset_cache::AssetSource;
+use cognixui_core::elements::{
+    Align, CacheOption, Clipped, ConstrainedBox, Container, CrossAxisAlignment, Empty, Expanded,
+    Flex, Image, MainAxisSize, ParentElement, Point, Shrinkable, SizeConstraintCondition,
+    SizeConstraintSwitch, Stack,
+};
+use cognixui_core::event::DispatchedEvent;
 use cognixui_core::{
-    assets::asset_cache::AssetSource,
-    elements::{
-        Align, CacheOption, Clipped, ConstrainedBox, Container, CrossAxisAlignment, Empty,
-        Expanded, Flex, Image, MainAxisSize, ParentElement, Point, Shrinkable,
-        SizeConstraintCondition, SizeConstraintSwitch, Stack,
-    },
-    event::DispatchedEvent,
     AfterLayoutContext, AppContext, Element, EventContext, LayoutContext, PaintContext,
     SizeConstraint,
 };
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 // Onboarding images live under `app/assets/async/` so they are excluded from the WASM
 // binary (RustEmbed excludes `async/**` on wasm targets). They are still bundled normally

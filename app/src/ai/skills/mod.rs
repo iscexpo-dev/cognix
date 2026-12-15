@@ -8,10 +8,7 @@ cfg_if::cfg_if! {
     }
 }
 
-pub use ai::skills::SkillReference;
-
-mod listed_skill;
-pub use listed_skill::SkillDescriptor;
+pub use ai::skills::{SkillDescriptor, SkillReference};
 
 mod skill_utils;
 pub use skill_utils::{
@@ -23,7 +20,7 @@ pub use skill_utils::{
 mod resolve_skill_spec;
 #[cfg(not(target_family = "wasm"))]
 pub use resolve_skill_spec::{
-    clone_repo_for_skill, resolve_skill_spec, ResolveSkillError, ResolvedSkill,
+    ResolveSkillError, ResolvedSkill, clone_repo_for_skill, resolve_skill_spec,
 };
 
 cfg_if::cfg_if! {

@@ -12,50 +12,50 @@ mod task_store;
 pub(super) mod telemetry;
 pub(super) mod util;
 
-// Re-export types that were moved to the ai crate.
-pub use ai::agent::{action::*, action_result::*, AIAgentCitation, FileLocations};
+// Re-export types that were moved to the ai and ai_types crates.
+pub use ai::agent::action::*;
+pub use ai::agent::action_result::*;
+pub use ai::agent::{AIAgentCitation, FileLocations};
 use cognix_core::features::FeatureFlag;
 
 #[cfg(test)]
 mod suggestion_tests;
+use std::collections::{HashMap, HashSet};
+use std::fmt::Display;
+use std::ops::{AddAssign, Deref, DerefMut, Range};
+use std::sync::Arc;
+use std::time::Duration;
+
+use ai::skills::ParsedSkill;
+pub use ai_types::{AIAgentActionId, EntrypointType, PassiveSuggestionTriggerType};
+use chrono::{DateTime, Local, TimeDelta};
+use cognix_editor::render::model::LineCount;
+use cognix_multi_agent_api::{AgentEvent, AgentType, diff_hunk as diff_hunk_api};
+use cognix_session::common::ParticipantId;
+use comment::ReviewComment;
+use derivative::Derivative;
+use markdown_parser::{FormattedTable, FormattedText, FormattedTextInline, parse_markdown};
+use parking_lot::RwLock;
+use serde::{Deserialize, Serialize};
+use task::TaskId;
+pub use telemetry::AIIdentifiers;
+use uuid::Uuid;
+
+pub use self::api::{MaybeAIAgentOutputMessage, MessageToAIAgentOutputMessageError};
+use super::llms::LLMId;
+use crate::TelemetryEvent;
 use crate::ai::block_context::BlockContext;
 use crate::ai::blocklist::block::view_impl::output::are_all_text_sections_empty;
 use crate::ai::skills::SkillDescriptor;
+use crate::ai_assistant::execution_context::CognixAiExecutionContext;
 use crate::code::editor_management::CodeSource;
 use crate::code_review::comments::{
     AttachedReviewComment as CodeReviewComment, ReviewCommentBatch,
 };
 use crate::search::slash_command_menu::static_commands::commands;
 use crate::server::server_api::AIApiError;
-use ai::skills::ParsedSkill;
-use chrono::{DateTime, Local, TimeDelta};
-use comment::ReviewComment;
-use task::TaskId;
-pub use telemetry::AIIdentifiers;
-
-use cognix_editor::render::model::LineCount;
-
-use cognix_multi_agent_api::{diff_hunk as diff_hunk_api, AgentEvent, AgentType};
-use parking_lot::RwLock;
-use std::collections::{HashMap, HashSet};
-use std::fmt::Display;
-use std::ops::{AddAssign, Deref, DerefMut, Range};
-use std::sync::Arc;
-use std::time::Duration;
-use uuid::Uuid;
-
-pub use self::api::{MaybeAIAgentOutputMessage, MessageToAIAgentOutputMessageError};
-use crate::ai_assistant::execution_context::CognixAiExecutionContext;
 use crate::terminal::model::block::BlockId;
 use crate::terminal::shell::ShellType;
-use crate::terminal::view::block_onboarding::onboarding_agentic_suggestions_block::OnboardingChipType;
-use crate::TelemetryEvent;
-use cognix_session::common::ParticipantId;
-use derivative::Derivative;
-use markdown_parser::{parse_markdown, FormattedTable, FormattedText, FormattedTextInline};
-use serde::{Deserialize, Serialize};
-
-use super::llms::LLMId;
 
 /// A server supplied ID for a specific AI generated output.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Hash)]
@@ -789,43 +789,6 @@ pub struct SuggestedAgentModeWorkflow {
     pub name: String,
     pub prompt: String,
     pub logging_id: SuggestedLoggingId,
-}
-
-/// A ID for an AI action generated as part of an [`AIAgentOutput`].
-///
-/// The internal ID itself should be opaque to all callers. This ID may be relayed back to the AI with
-/// the `AIAgentActionResult` from the action.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub struct AIAgentActionId(String);
-
-impl From<String> for AIAgentActionId {
-    fn from(value: String) -> Self {
-        AIAgentActionId(value)
-    }
-}
-
-impl From<AIAgentActionId> for String {
-    fn from(value: AIAgentActionId) -> Self {
-        value.0
-    }
-}
-
-impl Display for AIAgentActionId {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.0.fmt(f)
-    }
-}
-
-impl From<crate::persistence::model::AIAgentActionId> for AIAgentActionId {
-    fn from(value: crate::persistence::model::AIAgentActionId) -> Self {
-        Self(value.0)
-    }
-}
-
-impl From<AIAgentActionId> for crate::persistence::model::AIAgentActionId {
-    fn from(value: AIAgentActionId) -> Self {
-        crate::persistence::model::AIAgentActionId(value.0)
-    }
 }
 
 /// An "action" included in an AI output.
@@ -2226,40 +2189,6 @@ pub enum StaticQueryType {
     SomethingElse,
     CustomOnboardingRequest,
     EvaluationSuite,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[allow(clippy::enum_variant_names)]
-pub enum EntrypointType {
-    Onboarding {
-        chip_type: OnboardingChipType,
-    },
-    PromptSuggestion {
-        is_static: bool,
-        is_coding: bool,
-    },
-    ZeroStateAgentModePromptSuggestion,
-    InitProjectRules,
-    TriggerPassiveSuggestion {
-        trigger: Option<PassiveSuggestionTriggerType>,
-    },
-    UserInitiated,
-    AgentInitiated,
-    SharedSession,
-    CloneRepository,
-    ResumeConversation,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[allow(clippy::enum_variant_names)]
-pub enum PassiveSuggestionTriggerType {
-    /// Used for unit test generation.
-    FilesChanged,
-    /// Used for unit test generation.
-    CommandRun,
-
-    ShellCommandCompleted,
-    AgentResponseCompleted,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

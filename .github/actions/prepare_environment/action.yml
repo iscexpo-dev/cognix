@@ -78,6 +78,21 @@ runs:
         cd "${{ steps.repo-root.outputs.path }}"
         git lfs ls-files --size
 
+    # crates/command-signatures-v2's build script shells out to `yarn`, and its
+    # package.json pins `packageManager: yarn@4.0.1`.
+    - name: Set up Node.js
+      if: ${{ inputs.is_self_hosted != 'true' && !startsWith(runner.name, 'nsc-runner') }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: Enable Corepack for Yarn
+      shell: bash
+      run: |
+        corepack enable
+        corepack prepare yarn@4.0.1 --activate
+        yarn --version
+
     - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
       if: ${{ inputs.is_self_hosted != 'true' && !startsWith(runner.name, 'nsc-runner') }}
       with:
@@ -138,7 +153,7 @@ runs:
         echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> "$GITHUB_ENV"
 
     - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
-      if: ${{ inputs.target_os == 'macos' && inputs.is_self_hosted != 'true' }}
+      if: ${{ inputs.target_os == 'macos' && runner.os == 'macOS' && inputs.is_self_hosted != 'true' }}
       with:
         xcode-version: '26'
 

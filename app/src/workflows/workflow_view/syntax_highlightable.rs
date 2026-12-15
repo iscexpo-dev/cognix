@@ -7,8 +7,7 @@ use cognix_completer::completer::SuggestionTypeName;
 use cognix_completer::signatures::CommandRegistry;
 use cognix_core::ui::theme::AnsiColorIdentifier;
 use cognixui::r#async::SpawnedFutureHandle;
-use cognixui::ViewHandle;
-use cognixui::{Entity, ModelContext, SingletonEntity};
+use cognixui::{Entity, ModelContext, SingletonEntity, ViewHandle};
 use string_offset::ByteOffset;
 
 use crate::appearance::Appearance;
@@ -16,7 +15,7 @@ use crate::completer::SessionAgnosticContext;
 use crate::debounce::debounce;
 use crate::editor::{EditorView, TextStyleOperation};
 use crate::terminal::input::decorations::{
-    parse_current_commands_and_tokens, ParsedTokenData, ParsedTokensSnapshot,
+    ParsedTokenData, ParsedTokensSnapshot, parse_current_commands_and_tokens,
 };
 
 /// Debounce for syntax highlighting workflow

@@ -1,25 +1,27 @@
 use std::borrow::Cow;
 
-use cognix_core::{
-    features::FeatureFlag,
-    ui::{appearance::Appearance, color::blend::Blend as _, theme::color::internal_colors, Icon},
+use cognix_core::features::FeatureFlag;
+use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::blend::Blend as _;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui::elements::{
+    ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DropShadow, Expanded,
+    Flex, Hoverable, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement as _,
+    ParentOffsetBounds, Radius, Stack,
 };
+use cognixui::fonts::Weight;
+use cognixui::keymap::EditableBinding;
+use cognixui::platform::file_picker::FilePickerError;
+use cognixui::platform::{Cursor, FilePickerConfiguration};
+use cognixui::ui_components::components::{UiComponent as _, UiComponentStyles};
 use cognixui::{
-    elements::{
-        ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DropShadow,
-        Expanded, Flex, Hoverable, MouseStateHandle, OffsetPositioning, ParentAnchor,
-        ParentElement as _, ParentOffsetBounds, Radius, Stack,
-    },
-    fonts::Weight,
-    keymap::EditableBinding,
-    platform::{file_picker::FilePickerError, Cursor, FilePickerConfiguration},
-    ui_components::components::{UiComponent as _, UiComponentStyles},
     AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
 };
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::Vector2F;
 
-use crate::util::bindings::{keybinding_name_to_display_string, BindingGroup, CustomAction};
+use crate::util::bindings::{BindingGroup, CustomAction, keybinding_name_to_display_string};
 
 const BUTTON_MIN_WIDTH: f32 = 149.;
 

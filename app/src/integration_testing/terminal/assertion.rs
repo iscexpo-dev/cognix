@@ -1,36 +1,27 @@
 use cognix_util::path::user_friendly_path;
-use cognixui::{
-    async_assert, async_assert_eq,
-    integration::{AssertionCallback, AssertionOutcome},
-    units::Lines,
-    windowing::WindowManager,
-    App, SingletonEntity, ViewHandle, WindowId,
-};
+use cognixui::integration::{AssertionCallback, AssertionOutcome};
+use cognixui::units::Lines;
+use cognixui::windowing::WindowManager;
+use cognixui::{App, SingletonEntity, ViewHandle, WindowId, async_assert, async_assert_eq};
 use pathfinder_geometry::rect::RectF;
 use regex::Regex;
 use settings::Setting as _;
 
-use crate::{
-    ai::blocklist::agent_view::AgentViewState,
-    integration_testing::view_getters::{
-        single_input_view_for_tab, single_terminal_view, single_terminal_view_for_tab,
-        terminal_view,
-    },
-    settings::InputModeSettings,
-    terminal::{
-        block_list_viewport::InputMode,
-        block_list_viewport::ScrollPosition,
-        model::block::BlockState,
-        model::bootstrap::BootstrapStage,
-        model::grid::grid_handler::TermMode,
-        model::{blocks::BlockFilter, terminal_model::BlockIndex},
-        view::TerminalViewState,
-        History,
-    },
-    workspace::{ActiveSession, Workspace},
-};
-
 use super::util::ExpectedOutput;
+use crate::ai::blocklist::agent_view::AgentViewState;
+use crate::integration_testing::view_getters::{
+    single_input_view_for_tab, single_terminal_view, single_terminal_view_for_tab, terminal_view,
+};
+use crate::settings::InputModeSettings;
+use crate::terminal::History;
+use crate::terminal::block_list_viewport::{InputMode, ScrollPosition};
+use crate::terminal::model::block::BlockState;
+use crate::terminal::model::blocks::BlockFilter;
+use crate::terminal::model::bootstrap::BootstrapStage;
+use crate::terminal::model::grid::grid_handler::TermMode;
+use crate::terminal::model::terminal_model::BlockIndex;
+use crate::terminal::view::TerminalViewState;
+use crate::workspace::{ActiveSession, Workspace};
 
 lazy_static::lazy_static! {
     /// When a python interpreter is ready for user input,
@@ -138,12 +129,13 @@ pub fn assert_input_mode(expected_input_mode: InputMode) -> AssertionCallback {
 pub fn assert_gap_exists(gap_exists: bool) -> AssertionCallback {
     Box::new(move |app, window_id| {
         app.update(|ctx| {
-            assert!(ctx
-                .presenter(window_id)
-                .expect("should exist")
-                .borrow()
-                .scene()
-                .is_some());
+            assert!(
+                ctx.presenter(window_id)
+                    .expect("should exist")
+                    .borrow()
+                    .scene()
+                    .is_some()
+            );
         });
         let terminal_view = single_terminal_view(app, window_id);
         terminal_view.read(app, |view, _ctx| {

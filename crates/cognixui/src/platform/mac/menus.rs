@@ -1,18 +1,20 @@
-use cocoa::appkit::{NSApp, NSEventModifierFlags, NSMenu, NSMenuItem};
-use cocoa::base::selector;
-use cocoa::{
-    appkit::{
-        NSDownArrowFunctionKey, NSEndFunctionKey, NSF10FunctionKey, NSF11FunctionKey,
-        NSF12FunctionKey, NSF13FunctionKey, NSF14FunctionKey, NSF15FunctionKey, NSF16FunctionKey,
-        NSF17FunctionKey, NSF18FunctionKey, NSF19FunctionKey, NSF1FunctionKey, NSF20FunctionKey,
-        NSF2FunctionKey, NSF3FunctionKey, NSF4FunctionKey, NSF5FunctionKey, NSF6FunctionKey,
-        NSF7FunctionKey, NSF8FunctionKey, NSF9FunctionKey, NSHomeFunctionKey, NSInsertFunctionKey,
-        NSLeftArrowFunctionKey, NSPageDownFunctionKey, NSPageUpFunctionKey,
-        NSRightArrowFunctionKey, NSUpArrowFunctionKey,
-    },
-    base::{id, nil},
-    foundation::{NSArray, NSAutoreleasePool, NSInteger},
+use std::boxed::Box;
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::ffi::c_void;
+use std::rc::Rc;
+
+use cocoa::appkit::{
+    NSApp, NSDownArrowFunctionKey, NSEndFunctionKey, NSEventModifierFlags, NSF1FunctionKey,
+    NSF2FunctionKey, NSF3FunctionKey, NSF4FunctionKey, NSF5FunctionKey, NSF6FunctionKey,
+    NSF7FunctionKey, NSF8FunctionKey, NSF9FunctionKey, NSF10FunctionKey, NSF11FunctionKey,
+    NSF12FunctionKey, NSF13FunctionKey, NSF14FunctionKey, NSF15FunctionKey, NSF16FunctionKey,
+    NSF17FunctionKey, NSF18FunctionKey, NSF19FunctionKey, NSF20FunctionKey, NSHomeFunctionKey,
+    NSInsertFunctionKey, NSLeftArrowFunctionKey, NSMenu, NSMenuItem, NSPageDownFunctionKey,
+    NSPageUpFunctionKey, NSRightArrowFunctionKey, NSUpArrowFunctionKey,
 };
+use cocoa::base::{id, nil, selector};
+use cocoa::foundation::{NSArray, NSAutoreleasePool, NSInteger};
 use cognixui_core::actions::StandardAction;
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::menu::{
@@ -22,7 +24,6 @@ use cognixui_core::platform::menu::{
 use lazy_static::lazy_static;
 use objc::runtime::{NO, YES};
 use objc::{msg_send, sel, sel_impl};
-use std::{boxed::Box, cell::RefCell, collections::HashMap, ffi::c_void, rc::Rc};
 
 use super::app::callback_dispatcher;
 use super::make_nsstring;
@@ -116,7 +117,7 @@ impl MenuItemData {
 /// We hand Cocoa a void* which is really an unwrapped Box<Rc<MenuItemData>>.
 /// The NSMenuItem logically holds a reference count on this Rc, which is balanced in our dealloc callback below.
 /// The following functions are invoked from Cocoa.
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_menu_item_needs_update(item: id, ctx: *mut c_void) {
     let ctx = MenuItemData::read_context(ctx);
     let props: MenuItemProperties = ctx.props.borrow().clone();
@@ -140,20 +141,20 @@ extern "C-unwind" fn cognix_menu_item_needs_update(item: id, ctx: *mut c_void) {
     unsafe { apply_changes(updated_properties, item) };
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_menu_item_triggered(_item: id, ctx: *mut c_void) {
     let func = &MenuItemData::read_context(ctx).triggered;
     callback_dispatcher().menu_item_triggered(func);
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_menu_item_deallocated(ctx: *mut c_void) {
     MenuItemData::consume_context(ctx)
 }
 
 // Declarations of functions implemented in ObjC files.
 // These signatures must be manually synced - there's no type checking here.
-extern "C" {
+unsafe extern "C" {
     fn make_delegated_menu(title: id) -> id;
     fn make_cognix_custom_menu_item(ctx: *mut c_void) -> id;
     fn set_menu_item_submenu(item: id, submenu: id);

@@ -1,3 +1,11 @@
+use std::time::Duration;
+
+use cognixui::{AddSingletonModel, App};
+use cognixui_extras::user_preferences;
+use mockall::Sequence;
+use settings::{PrivatePreferences, PublicPreferences};
+
+use super::*;
 use crate::ai::llms::LLMModelHost;
 use crate::auth::AuthManager;
 use crate::cloud_object::model::persistence::CloudModel;
@@ -5,8 +13,8 @@ use crate::features::FeatureFlag;
 use crate::network::NetworkStatus;
 use crate::server::cloud_objects::update_manager::UpdateManager;
 use crate::server::ids::ClientId;
-use crate::server::server_api::team::{MockTeamClient, TeamClient};
 use crate::server::server_api::ServerApiProvider;
+use crate::server::server_api::team::{MockTeamClient, TeamClient};
 use crate::server::sync_queue::SyncQueue;
 use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
 use crate::settings::{AISettings, CodeSettings, FocusedTerminalInfo};
@@ -21,14 +29,6 @@ use crate::workspaces::workspace::{
     AdminEnablementSetting, CodebaseContextSettings, HostEnablementSetting, LlmHostSettings,
     Workspace,
 };
-
-use cognixui::{AddSingletonModel, App};
-use cognixui_extras::user_preferences;
-use mockall::Sequence;
-use settings::{PrivatePreferences, PublicPreferences};
-use std::time::Duration;
-
-use super::*;
 
 #[derive(Default)]
 struct CachedResources {

@@ -4,19 +4,17 @@
 //! filesystem watcher and pushed into the in-memory setting models, on every
 //! platform where Cognix watches `config_local_dir()`.
 
-use cognix::{
-    features::FeatureFlag,
-    integration_testing::{
-        step::new_step_with_default_assertions,
-        terminal::wait_until_bootstrapped_single_pane_for_tab,
-    },
-    settings::FontSettings,
-};
-use cognixui_core::{async_assert_eq, integration::TestStep, SingletonEntity};
-use settings::Setting as _;
 use std::time::Duration;
 
-use super::{new_builder, Builder};
+use cognix::features::FeatureFlag;
+use cognix::integration_testing::step::new_step_with_default_assertions;
+use cognix::integration_testing::terminal::wait_until_bootstrapped_single_pane_for_tab;
+use cognix::settings::FontSettings;
+use cognixui_core::integration::TestStep;
+use cognixui_core::{SingletonEntity, async_assert_eq};
+use settings::Setting as _;
+
+use super::{Builder, new_builder};
 
 /// Helper: returns the path to the TOML settings file.
 fn toml_file_path() -> std::path::PathBuf {

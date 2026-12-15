@@ -1,16 +1,18 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use cognix_graphql::ai::{AgentTaskState, PlatformErrorCode};
+use cognixui::{Entity, EntityId, ModelContext, SingletonEntity};
+
 use super::history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
 use crate::ai::agent::conversation::{AIConversation, AIConversationId, ConversationStatus};
 use crate::ai::agent::{AIAgentOutputStatus, FinishedAIAgentOutput, RenderableAIError};
 use crate::ai::ambient_agents::AmbientAgentTaskId;
-use crate::server::server_api::ai::{AIClient, TaskStatusUpdate};
 use crate::server::server_api::ServerApiProvider;
+use crate::server::server_api::ai::{AIClient, TaskStatusUpdate};
 use crate::terminal::cli_agent_sessions::{
     CLIAgentSessionStatus, CLIAgentSessionsModel, CLIAgentSessionsModelEvent,
 };
-use cognix_graphql::ai::{AgentTaskState, PlatformErrorCode};
-use cognixui::{Entity, EntityId, ModelContext, SingletonEntity};
-use std::collections::HashMap;
-use std::sync::Arc;
 
 /// Listens for conversation status changes and CLI agent session status
 /// changes, then reports the corresponding task state to the server via

@@ -1,11 +1,11 @@
-use crate::completer::{CommandExitStatus, CompletionContext, TopLevelCommandCaseSensitivity};
-use crate::parsers::SignatureAtTokenIndex;
+use std::collections::HashMap;
 
+use cognix_command_signatures::{Argument, DynamicCompletionData, IsArgumentOptional, Signature};
 use itertools::Itertools;
 use memo_map::MemoMap;
 
-use cognix_command_signatures::{Argument, DynamicCompletionData, IsArgumentOptional, Signature};
-use std::collections::HashMap;
+use crate::completer::{CommandExitStatus, CompletionContext, TopLevelCommandCaseSensitivity};
+use crate::parsers::SignatureAtTokenIndex;
 
 pub enum SignatureResult<'a> {
     /// Successfully parsed the signature. We are returning the signature at the token to complete on.
@@ -227,12 +227,13 @@ impl CommandRegistry {
                 // Get the shell command to execute for getting the alias.
                 let command_to_run = alias.command(&tokens[..token_idx + 1]);
 
-                if let Some(generator_context) = context.generator_context() {
-                    if let Ok(output) = generator_context
+                if let Some(generator_context) = context.generator_context()
+                    && let Ok(output) = generator_context
                         .execute_command_at_pwd(&command_to_run, None)
                         .await
-                    {
-                        if let Ok(output_string) = output.to_string() {
+                {
+                    match output.to_string() {
+                        Ok(output_string) => {
                             // If the command output was successful, attempt to complete on the alias.
                             match output.status {
                                 CommandExitStatus::Success => {
@@ -252,11 +253,12 @@ impl CommandRegistry {
                                     log::debug!(
                                         "Execution of `{}` failed with output: {}",
                                         command_to_run,
-                                        output_string
+                                        &output_string
                                     )
                                 }
                             }
-                        } else {
+                        }
+                        _ => {
                             log::debug!(
                                 "Execution of `{command_to_run}` returned an unparseable output",
                             );

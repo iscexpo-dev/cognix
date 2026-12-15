@@ -3,15 +3,11 @@ use std::collections::HashMap;
 use cognixui::{AppContext, ModelContext, ModelHandle, SingletonEntity};
 use itertools::Itertools;
 
-use crate::{
-    ai::agent::{conversation::AIConversationId, CancellationReason},
-    BlocklistAIHistoryModel,
-};
-
-use super::{
-    response_stream::{ResponseStream, ResponseStreamId},
-    BlocklistAIController,
-};
+use super::BlocklistAIController;
+use super::response_stream::{ResponseStream, ResponseStreamId};
+use crate::BlocklistAIHistoryModel;
+use crate::ai::agent::CancellationReason;
+use crate::ai::agent::conversation::AIConversationId;
 
 pub(super) struct PendingResponseStreams {
     streams: HashMap<ResponseStreamId, ModelHandle<ResponseStream>>,

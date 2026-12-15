@@ -1,16 +1,15 @@
 use anyhow::Result;
 use cognix_util::path::ShellFamily;
-use cognixui::{AppContext, ModelContext};
-use cognixui::{Entity, SingletonEntity};
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use lazy_static::lazy_static;
 use regex::Regex;
+use settings::macros::{maybe_define_setting, register_settings_events};
 use settings::{
-    macros::{maybe_define_setting, register_settings_events},
     ChangeEventReason, RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud,
 };
 use strum_macros::EnumIter;
 
-use crate::terminal::ssh::util::{parse_interactive_ssh_command, SshCognixifyCommand};
+use crate::terminal::ssh::util::{SshCognixifyCommand, parse_interactive_ssh_command};
 
 // Cannot directly use Vec<Regex> here b/c Regex doesn't impl Eq, Serialize, and Deserialize.
 maybe_define_setting!(AddedSubshellCommands, group: CognixifySettings, {

@@ -1,12 +1,6 @@
-use crate::appearance::Appearance;
-use crate::ui_components::buttons::{icon_button, icon_button_with_color};
-use crate::ui_components::icons::Icon;
-
-use super::super::header_content::HeaderRenderContext;
-use super::{ActionPayload, PaneHeaderAction};
-
 use cognix_core::ui::icons::ICON_DIMENSIONS;
 use cognix_core::ui::theme::Fill;
+use cognixui::Element;
 use cognixui::elements::{
     Align, Clipped, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, SavePosition, Shrinkable,
@@ -14,7 +8,12 @@ use cognixui::elements::{
 };
 use cognixui::text_layout::ClipConfig;
 use cognixui::ui_components::components::UiComponent;
-use cognixui::Element;
+
+use super::super::header_content::HeaderRenderContext;
+use super::{ActionPayload, PaneHeaderAction};
+use crate::appearance::Appearance;
+use crate::ui_components::buttons::{icon_button, icon_button_with_color};
+use crate::ui_components::icons::Icon;
 
 /// Horizontal padding applied inside each edge column of the three-column header.
 pub const HEADER_EDGE_PADDING: f32 = 4.;

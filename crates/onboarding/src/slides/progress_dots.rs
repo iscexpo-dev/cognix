@@ -1,9 +1,8 @@
-use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors};
-use cognixui_core::{
-    elements::{
-        ConstrainedBox, Container, CornerRadius, Empty, Flex, MainAxisSize, ParentElement, Radius,
-    },
-    Element,
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui_core::Element;
+use cognixui_core::elements::{
+    ConstrainedBox, Container, CornerRadius, Empty, Flex, MainAxisSize, ParentElement, Radius,
 };
 
 /// Render `n` dots with 4px radius and 8px spacing. `k` is the 0-based active dot index.

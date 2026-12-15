@@ -1,33 +1,28 @@
-use std::{
-    collections::HashMap,
-    path::{Path, PathBuf},
-};
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 
 use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
-use futures::{channel::oneshot, future::BoxFuture, FutureExt};
+use futures::FutureExt;
+use futures::channel::oneshot;
+use futures::future::BoxFuture;
 use itertools::Itertools;
 
-use crate::{
-    ai::{
-        agent::{
-            AIAgentAction, AIAgentActionId, AIAgentActionResultType, AIAgentActionType,
-            SearchCodebaseFailureReason, SearchCodebaseRequest, SearchCodebaseResult,
-        },
-        blocklist::{action_model::execute::get_server_output_id, BlocklistAIPermissions},
-        get_relevant_files::controller::{
-            GetRelevantFilesController, GetRelevantFilesControllerEvent, GetRelevantFilesError,
-        },
-    },
-    features::FeatureFlag,
-    send_telemetry_from_ctx,
-    terminal::model::session::active_session::ActiveSession,
-    TelemetryEvent,
-};
-
 use super::{
-    read_local_file_context, ActionExecution, AnyActionExecution, ExecuteActionInput,
-    PreprocessActionInput,
+    ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput,
+    read_local_file_context,
 };
+use crate::ai::agent::{
+    AIAgentAction, AIAgentActionId, AIAgentActionResultType, AIAgentActionType,
+    SearchCodebaseFailureReason, SearchCodebaseRequest, SearchCodebaseResult,
+};
+use crate::ai::blocklist::BlocklistAIPermissions;
+use crate::ai::blocklist::action_model::execute::get_server_output_id;
+use crate::ai::get_relevant_files::controller::{
+    GetRelevantFilesController, GetRelevantFilesControllerEvent, GetRelevantFilesError,
+};
+use crate::features::FeatureFlag;
+use crate::terminal::model::session::active_session::ActiveSession;
+use crate::{TelemetryEvent, send_telemetry_from_ctx};
 
 pub struct SearchCodebaseExecutor {
     active_session: ModelHandle<ActiveSession>,

@@ -1,6 +1,7 @@
 use cognix_core::features::FeatureFlag;
+use cognixui::App;
+use cognixui::elements::DEFAULT_UI_LINE_HEIGHT_RATIO;
 use cognixui::units::IntoLines;
-use cognixui::{elements::DEFAULT_UI_LINE_HEIGHT_RATIO, App};
 use float_cmp::{approx_eq, assert_approx_eq};
 
 use super::*;
@@ -8,18 +9,14 @@ use crate::ai::agent::AIAgentActionId;
 use crate::ai::blocklist::agent_view::{
     AgentViewDisplayMode, AgentViewEntryOrigin, AgentViewState,
 };
+use crate::settings::TerminalSpacing;
+use crate::terminal::event::Event;
+use crate::terminal::model::ansi::Handler;
 use crate::terminal::model::block::AgentInteractionMetadata;
 use crate::terminal::model::test_utils;
+use crate::terminal::model::test_utils::TestBlockListBuilder;
 use crate::terminal::view::{InlineBannerItem, InlineBannerType};
-use crate::terminal::BlockListSettings;
-use crate::{
-    settings::TerminalSpacing,
-    terminal::{
-        event::Event,
-        model::{ansi::Handler, test_utils::TestBlockListBuilder},
-        SizeUpdateReason,
-    },
-};
+use crate::terminal::{BlockListSettings, SizeUpdateReason};
 
 pub fn input_string(block_list: &mut BlockList, input: &str) {
     for c in input.chars() {
@@ -337,9 +334,11 @@ pub fn test_script_execution_block() {
     // We have the `CognixInput` block and the current script execution block.
     assert_eq!(block_list.blocks.len(), 2);
     // Ensure that script execution block has a height of 0 if nothing was added to it.
-    assert!(block_list
-        .active_block()
-        .is_empty(&AgentViewState::Inactive));
+    assert!(
+        block_list
+            .active_block()
+            .is_empty(&AgentViewState::Inactive)
+    );
 
     advance_to_bootstrapped(&mut block_list, Default::default());
 
@@ -352,17 +351,21 @@ pub fn test_script_execution_block() {
     advance_to_script_execution(&mut block_list);
 
     assert_eq!(block_list.blocks.len(), 2);
-    assert!(block_list
-        .active_block()
-        .is_empty(&AgentViewState::Inactive));
+    assert!(
+        block_list
+            .active_block()
+            .is_empty(&AgentViewState::Inactive)
+    );
 
     // Add characters to script execution block.
     block_list.input('c');
 
     assert_eq!(block_list.blocks.len(), 2);
-    assert!(!block_list
-        .active_block()
-        .is_empty(&AgentViewState::Inactive));
+    assert!(
+        !block_list
+            .active_block()
+            .is_empty(&AgentViewState::Inactive)
+    );
 
     advance_to_bootstrapped(&mut block_list, Default::default());
 
@@ -1075,11 +1078,13 @@ fn test_removed_gap_with_banner() {
         InlineBannerType::NotificationsDiscovery,
     ));
     // Make sure the banner was inserted.
-    assert!(block_list
-        .block_heights
-        .items()
-        .iter()
-        .any(|it| matches!(it, BlockHeightItem::InlineBanner { banner, .. } if banner.id == 0)));
+    assert!(
+        block_list
+            .block_heights
+            .items()
+            .iter()
+            .any(|it| matches!(it, BlockHeightItem::InlineBanner { banner, .. } if banner.id == 0))
+    );
 
     // There's two bootstrap blocks, one gap and one block before the banner.
     assert_eq!(
@@ -1226,11 +1231,13 @@ fn test_block_height_update_shifts_indices() {
     );
 
     // Make sure the banner was inserted.
-    assert!(block_list
-        .block_heights
-        .items()
-        .iter()
-        .any(|it| matches!(it, BlockHeightItem::InlineBanner { banner, .. } if banner.id == 0)));
+    assert!(
+        block_list
+            .block_heights
+            .items()
+            .iter()
+            .any(|it| matches!(it, BlockHeightItem::InlineBanner { banner, .. } if banner.id == 0))
+    );
     assert_eq!(
         block_list
             .removable_blocklist_item_positions
@@ -1249,14 +1256,18 @@ fn test_block_height_update_shifts_indices() {
     block_list.remove_inline_banner(0);
 
     // Make sure the banner is gone.
-    assert!(!block_list
-        .block_heights
-        .items()
-        .iter()
-        .any(|it| matches!(&it, BlockHeightItem::InlineBanner { .. })));
-    assert!(!block_list
-        .removable_blocklist_item_positions
-        .contains_key(&RemovableBlocklistItem::InlineBanner(0)));
+    assert!(
+        !block_list
+            .block_heights
+            .items()
+            .iter()
+            .any(|it| matches!(&it, BlockHeightItem::InlineBanner { .. }))
+    );
+    assert!(
+        !block_list
+            .removable_blocklist_item_positions
+            .contains_key(&RemovableBlocklistItem::InlineBanner(0))
+    );
 
     // Make sure the gap was adjusted back.
     assert!(block_list.active_gap.is_some());
@@ -1341,11 +1352,13 @@ fn test_remove_rich_content_block() {
     // Remove second rich content block.
     block_list.remove_rich_content(view_id_b);
 
-    assert!(!block_list
-        .block_heights
-        .items()
-        .iter()
-        .any(|item| matches!(&item, BlockHeightItem::RichContent { .. })));
+    assert!(
+        !block_list
+            .block_heights
+            .items()
+            .iter()
+            .any(|item| matches!(&item, BlockHeightItem::RichContent { .. }))
+    );
 }
 
 #[test]
@@ -1383,8 +1396,10 @@ fn test_conversation_scoped_rich_content_hidden_outside_fullscreen_agent_view() 
             });
     assert!(item_visible_in_fullscreen.is_some());
     assert!(item_visible_in_fullscreen.is_some_and(|item| !item.should_hide));
-    assert!(item_visible_in_fullscreen
-        .is_some_and(|item| item.last_laid_out_height > BlockHeight::zero()));
+    assert!(
+        item_visible_in_fullscreen
+            .is_some_and(|item| item.last_laid_out_height > BlockHeight::zero())
+    );
 
     block_list.set_agent_view_state(AgentViewState::Inactive);
 
@@ -1482,13 +1497,17 @@ fn test_clear_user_executed_command_blocks_for_conversation() {
     block_list.clear_user_executed_command_blocks_for_conversation(conversation_id);
 
     assert!(block_list.block_index_for_id(&terminal_block_id).is_some());
-    assert!(block_list
-        .block_index_for_id(&requested_command_block_id)
-        .is_some());
+    assert!(
+        block_list
+            .block_index_for_id(&requested_command_block_id)
+            .is_some()
+    );
     assert!(block_list.block_index_for_id(&user_block_id).is_none());
-    assert!(block_list
-        .removable_blocklist_item_positions
-        .contains_key(&RemovableBlocklistItem::RichContent(view_id)));
+    assert!(
+        block_list
+            .removable_blocklist_item_positions
+            .contains_key(&RemovableBlocklistItem::RichContent(view_id))
+    );
 }
 
 #[test]

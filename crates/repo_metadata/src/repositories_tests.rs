@@ -1,10 +1,11 @@
 use std::fs;
 
-use crate::repositories::{stub_git_repository, RepoDetectionSource};
-use crate::{repositories::DetectedRepositories, watcher::DirectoryWatcher};
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui_core::App;
 use virtual_fs::{Stub, VirtualFS};
+
+use crate::repositories::{DetectedRepositories, RepoDetectionSource, stub_git_repository};
+use crate::watcher::DirectoryWatcher;
 
 #[test]
 fn test_detect_possible_git_repo_non_existent_directory() {
@@ -103,9 +104,12 @@ fn test_detect_possible_git_repo_nested_repo_created_after_parent_registration()
 
             // Verify parent is registered
             repo_handle.read(&app, |repo, _ctx| {
-                assert!(repo
-                    .get_root_for_path(parent_canonical_path.to_local_path().as_deref().unwrap())
-                    .is_some());
+                assert!(
+                    repo.get_root_for_path(
+                        parent_canonical_path.to_local_path().as_deref().unwrap()
+                    )
+                    .is_some()
+                );
             });
 
             // Now simulate creating a nested git repo in the projects/nested_project directory.
@@ -130,13 +134,19 @@ fn test_detect_possible_git_repo_nested_repo_created_after_parent_registration()
                 StandardizedPath::from_local_canonicalized(&nested_project).unwrap();
             repo_handle.read(&app, |repo, _ctx| {
                 // Parent should still be registered
-                assert!(repo
-                    .get_root_for_path(parent_canonical_path.to_local_path().as_deref().unwrap())
-                    .is_some());
+                assert!(
+                    repo.get_root_for_path(
+                        parent_canonical_path.to_local_path().as_deref().unwrap()
+                    )
+                    .is_some()
+                );
                 // Nested project should now also be registered as its own repo
-                assert!(repo
-                    .get_root_for_path(nested_canonical_path.to_local_path().as_deref().unwrap())
-                    .is_some());
+                assert!(
+                    repo.get_root_for_path(
+                        nested_canonical_path.to_local_path().as_deref().unwrap()
+                    )
+                    .is_some()
+                );
             });
 
             // Check a subdirectory of the nested repo. This path must exist for canonicalization to succeed.

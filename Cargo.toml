@@ -3,6 +3,11 @@ members = [
   "crates/*",
   "app",
 ]
+exclude = [
+  # WIP port; depends on crates not yet in this workspace
+  # (cognix_channel_config, cognix_errors, cognix_search_core).
+  "crates/cognix_tui",
+]
 resolver = "2"
 
 # Include all members except serve-wasm (since it's a helper helper for serving
@@ -30,6 +35,7 @@ publish = false
 [workspace.dependencies]
 # Local workspace crates. This lets us reference them in other crates without specifying a path.
 ai = { path = "crates/ai" }
+ai_types = { path = "crates/ai_types" }
 app-installation-detection = { path = "crates/app-installation-detection" }
 asset_cache = { path = "crates/asset_cache" }
 asset_macro = { path = "crates/asset_macro" }
@@ -302,7 +308,7 @@ vec1 = { version = "1.8.0", features = ["serde"] }
 version-compare = "0.1"
 vte = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd1526947172296a3d1ea989d936b376e536", default-features = false }
 walkdir = "2"
-cognix-workflows = { git = "https://github.com/warpdotdev/workflows", rev = "793a98ddda6ef19682aed66364faebd2829f0e01", package="warp-workflows" }
+cognix-workflows = { git = "https://github.com/nrelab/workflows", rev = "108707af3196042487cd077cff40a090098427b8" }
 cognix_multi_agent_api = { git = "https://github.com/nrelab/cognix-proto-apis.git", package = "cognix_multi_agent_api", rev = "6f31c65e021b92cfbd4d9763a4745c5f9b715649" }
 wasm-bindgen = "0.2.89"
 wasm-bindgen-futures = "0.4.42"
@@ -443,6 +449,21 @@ inherits = "release-lto"
 [profile.release-lto-debug_assertions]
 inherits = "release-lto"
 debug-assertions = true
+# Iteration/dogfood profile: keep line tables so crash stack traces still
+# symbolicate, but drop full DWARF. Measured on this repo (see
+# docs/performance/): `debug = true` roughly doubles release build time
+# (~245min vs ~100min for release-lto-nodebug on the same machine).
+# Stable (`release-lto`) keeps `debug = true` until Sentry symbolication
+# of line-tables-only dSYMs is validated.
+debug = "line-tables-only"
+
+# Build scripts and proc macros are host-only artifacts that never ship in the
+# binary, so full debuginfo for them is wasted compile time. Line tables are
+# kept so build-script panics still produce useful stack traces. Inherited by
+# all profiles deriving from `release`. Rationale and measurements:
+# docs/performance/optimization-plan.md.
+[profile.release.build-override]
+debug = "line-tables-only"
 
 # A shorthand profile for `release-lto-debug_assertions`.
 # Windows enforces that any path is a maximum of 255 characters and
@@ -450,6 +471,13 @@ debug-assertions = true
 # compiler errors. We use a shorthand to get around these issues.
 [profile.rltoda]
 inherits = "release-lto-debug_assertions"
+
+# Benchmark-only profile: identical to release-lto but without debug info.
+# Used to measure the compile/link/size cost of `debug = true` (see
+# docs/performance/RUST-BUILD-*). Not used by any bundle script.
+[profile.release-lto-nodebug]
+inherits = "release-lto"
+debug = 0
 
 [profile.release-wasm]
 inherits = "release"
@@ -496,3 +524,7 @@ dwrote = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd152
 [patch."https://github.com/nrelab/cognix-proto-apis.git"]
 # Uncomment for local development of cognix-proto-apis
 # cognix_multi_agent_api = { path = "../cognix-proto-apis/apis/multi_agent/v1/gen/rust" }
+
+# EXPERIMENT (Phase 12 E4): more ThinLTO partitions for the app crate.
+[profile.release-lto-debug_assertions.package.cognix]
+codegen-units = 256

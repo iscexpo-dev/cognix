@@ -1,44 +1,40 @@
-use super::{Highlight, ListNumbering, Selection};
-use crate::elements::{
-    ClickableCharRange, CornerRadius, Fill, HighlightedRange, HoverableCharRange, MouseStateHandle,
-    PartialClickableElement, Radius, SecretRange, SelectableElement, SelectionFragment,
-    SmartSelectFn, ZIndex, SELECTED_HIGHLIGHT_COLOR,
-};
-use crate::event::ModifiersState;
-use crate::fonts::Weight;
-use crate::geometry::rect::RectF;
-use crate::platform::Cursor;
-use crate::text::word_boundaries::WordBoundariesPolicy;
-use crate::text::{
-    char_slice, count_chars_up_to_byte, BlockHeaderSize, IsRect, SelectionDirection, SelectionType,
-    TextBuffer,
-};
-use crate::text_layout::{ClipConfig, TextAlignment, DEFAULT_TOP_BOTTOM_RATIO};
-use crate::Event;
-use crate::{
-    elements::{Axis, Point},
-    event::DispatchedEvent,
-    fonts::{FamilyId, Properties, Style},
-    platform::LineStyle,
-    text_layout::{StyleAndFont, TextFrame, TextStyle},
-    AfterLayoutContext, AppContext, Element, EventContext, LayoutContext, PaintContext,
-    SizeConstraint,
-};
-use itertools::Itertools;
-use markdown_parser::{Action, FormattedText, FormattedTextFragment, FormattedTextLine, Hyperlink};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::cmp::Reverse;
 use std::default::Default;
 use std::ops::Range;
 use std::rc::Rc;
-use std::sync::Arc;
-use std::sync::Mutex;
-use std::sync::Once;
+use std::sync::{Arc, Mutex, Once};
+
+use itertools::Itertools;
+use markdown_parser::{Action, FormattedText, FormattedTextFragment, FormattedTextLine, Hyperlink};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 use string_offset::{ByteOffset, CharOffset};
 use vec1::vec1;
+
+use super::{Highlight, ListNumbering, Selection};
+use crate::elements::{
+    Axis, ClickableCharRange, CornerRadius, Fill, HighlightedRange, HoverableCharRange,
+    MouseStateHandle, PartialClickableElement, Point, Radius, SELECTED_HIGHLIGHT_COLOR,
+    SecretRange, SelectableElement, SelectionFragment, SmartSelectFn, ZIndex,
+};
+use crate::event::{DispatchedEvent, ModifiersState};
+use crate::fonts::{FamilyId, Properties, Style, Weight};
+use crate::geometry::rect::RectF;
+use crate::platform::{Cursor, LineStyle};
+use crate::text::word_boundaries::WordBoundariesPolicy;
+use crate::text::{
+    BlockHeaderSize, IsRect, SelectionDirection, SelectionType, TextBuffer, char_slice,
+    count_chars_up_to_byte,
+};
+use crate::text_layout::{
+    ClipConfig, DEFAULT_TOP_BOTTOM_RATIO, StyleAndFont, TextAlignment, TextFrame, TextStyle,
+};
+use crate::{
+    AfterLayoutContext, AppContext, Element, Event, EventContext, LayoutContext, PaintContext,
+    SizeConstraint,
+};
 #[derive(Debug, Clone, PartialEq)]
 pub struct HeadingFontSizeMultipliers {
     pub h1: f32,
@@ -1247,11 +1243,11 @@ impl FormattedTextElement {
             let end_glyph_index = end_bound.glyph_index.min(end_text.chars().count());
 
             // This is to prevent slicing an empty string (i.e. a newline frame) and returning a None.
-            if let Some(text) = char_slice(end_text, 0, end_glyph_index) {
-                if !text.is_empty() {
-                    result.push('\n');
-                    result.push_str(text);
-                }
+            if let Some(text) = char_slice(end_text, 0, end_glyph_index)
+                && !text.is_empty()
+            {
+                result.push('\n');
+                result.push_str(text);
             }
 
             Some(result)
@@ -1748,13 +1744,12 @@ impl Element for FormattedTextElement {
                         let mut style = Properties::default();
                         let mut text_style = TextStyle::default();
 
-                        if let Some(style) = link_styles_iter.peek() {
-                            if style.highlight_indices[0] + glyph_offset
+                        if let Some(style) = link_styles_iter.peek()
+                            && style.highlight_indices[0] + glyph_offset
                                 == prev_index + character_count
-                            {
-                                current_link_style = Some((*style).clone());
-                                link_styles_iter.next();
-                            }
+                        {
+                            current_link_style = Some((*style).clone());
+                            link_styles_iter.next();
                         }
 
                         let start_char_index = prev_index + character_count;
@@ -1807,15 +1802,15 @@ impl Element for FormattedTextElement {
                         if inline.styles.inline_code {
                             // If we have existing background and foreground highlighting from, for example,
                             // a link or a search, we don't want to override it.
-                            if let Some(font_color) = self.inline_code_font_color {
-                                if text_style.foreground_color.is_none() {
-                                    text_style.foreground_color = Some(font_color);
-                                }
+                            if let Some(font_color) = self.inline_code_font_color
+                                && text_style.foreground_color.is_none()
+                            {
+                                text_style.foreground_color = Some(font_color);
                             }
-                            if let Some(bg_color) = self.inline_code_bg_color {
-                                if text_style.background_color.is_none() {
-                                    text_style.background_color = Some(bg_color);
-                                }
+                            if let Some(bg_color) = self.inline_code_bg_color
+                                && text_style.background_color.is_none()
+                            {
+                                text_style.background_color = Some(bg_color);
                             }
                         }
 
@@ -2242,11 +2237,7 @@ impl Element for FormattedTextElement {
     }
 
     fn as_selectable_element(&self) -> Option<&dyn SelectableElement> {
-        if self.is_selectable {
-            Some(self)
-        } else {
-            None
-        }
+        if self.is_selectable { Some(self) } else { None }
     }
 }
 

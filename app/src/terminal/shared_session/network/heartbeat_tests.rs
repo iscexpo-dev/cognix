@@ -1,7 +1,9 @@
-use super::{Event, Heartbeat};
-use cognixui::r#async::Timer;
-use cognixui::App;
 use std::time::Duration;
+
+use cognixui::App;
+use cognixui::r#async::Timer;
+
+use super::{Event, Heartbeat};
 
 #[test]
 #[ignore = "Flakes in CI"]

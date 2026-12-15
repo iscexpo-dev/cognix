@@ -1,23 +1,25 @@
-use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
-use crate::terminal::model::session::active_session::ActiveSession;
+#[cfg(not(target_family = "wasm"))]
+use cognixui::SingletonEntity;
 use cognixui::{Entity, EntityId, ModelContext, ModelHandle};
-use futures::{future::BoxFuture, FutureExt};
+use futures::FutureExt;
+use futures::future::BoxFuture;
+#[cfg(not(target_family = "wasm"))]
+use itertools::Itertools;
 
 #[cfg(not(target_family = "wasm"))]
 use super::get_server_output_id;
+use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
+use crate::terminal::model::session::active_session::ActiveSession;
 #[cfg(not(target_family = "wasm"))]
 use crate::{
+    TelemetryEvent,
     ai::{
         agent::{AIAgentAction, AIAgentActionResultType, CallMCPToolResult},
-        blocklist::{action_model::AIAgentActionType, BlocklistAIPermissions},
+        blocklist::{BlocklistAIPermissions, action_model::AIAgentActionType},
         mcp::TemplatableMCPServerManager,
     },
-    send_telemetry_from_app_ctx, TelemetryEvent,
+    send_telemetry_from_app_ctx,
 };
-#[cfg(not(target_family = "wasm"))]
-use cognixui::SingletonEntity;
-#[cfg(not(target_family = "wasm"))]
-use itertools::Itertools;
 
 pub struct CallMCPToolExecutor {
     _active_session: ModelHandle<ActiveSession>,

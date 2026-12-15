@@ -1,10 +1,7 @@
 use std::collections::HashMap;
 
-use cognixui::elements::resizable_state_handle;
-use cognixui::elements::ResizableStateHandle;
-use cognixui::Entity;
-use cognixui::SingletonEntity;
-use cognixui::WindowId;
+use cognixui::elements::{ResizableStateHandle, resizable_state_handle};
+use cognixui::{Entity, SingletonEntity, WindowId};
 
 use crate::app_state::WindowSnapshot;
 

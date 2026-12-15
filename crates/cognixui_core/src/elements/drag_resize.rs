@@ -1,11 +1,13 @@
-use super::Point;
-use super::ZIndex;
-use pathfinder_geometry::vector::Vector2F;
 use std::sync::{Arc, Mutex};
 
+use pathfinder_geometry::vector::Vector2F;
+
+use super::{Point, ZIndex};
+use crate::event::DispatchedEvent;
+use crate::platform::Cursor;
 use crate::{
-    event::DispatchedEvent, platform::Cursor, AfterLayoutContext, AppContext, Element, Event,
-    EventContext, LayoutContext, PaintContext, SizeConstraint,
+    AfterLayoutContext, AppContext, Element, Event, EventContext, LayoutContext, PaintContext,
+    SizeConstraint,
 };
 
 /// Shared handle for drag-to-resize state, following the same `Arc<Mutex<_>>`
@@ -127,13 +129,12 @@ impl Element for DragResizeElement {
                     return true;
                 }
                 // Check if the click is within our bounds.
-                if let (Some(origin), Some(size)) = (self.origin, self.size()) {
-                    if let Some(rect) = ctx.visible_rect(origin, size) {
-                        if rect.contains_point(*position) {
-                            self.state().begin(position.y());
-                            return true;
-                        }
-                    }
+                if let (Some(origin), Some(size)) = (self.origin, self.size())
+                    && let Some(rect) = ctx.visible_rect(origin, size)
+                    && rect.contains_point(*position)
+                {
+                    self.state().begin(position.y());
+                    return true;
                 }
                 false
             }

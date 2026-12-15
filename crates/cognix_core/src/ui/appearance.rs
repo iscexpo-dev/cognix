@@ -1,9 +1,8 @@
-use cognixui_core::{
-    fonts::{FamilyId, Weight},
-    Entity, ModelContext, SingletonEntity,
-};
+use cognixui_core::fonts::{FamilyId, Weight};
+use cognixui_core::{Entity, ModelContext, SingletonEntity};
 
-use super::{builder::UiBuilder, theme::CognixTheme};
+use super::builder::UiBuilder;
+use super::theme::CognixTheme;
 
 /// The standard font size to use for headers (e.g.: in dialogs).
 const HEADER_FONT_SIZE: f32 = 18.;
@@ -103,7 +102,7 @@ impl Appearance {
     pub fn mock() -> Self {
         use cognixui_core::color::ColorU;
 
-        use crate::ui::theme::{mock_terminal_colors, Details, Fill};
+        use crate::ui::theme::{Details, Fill, mock_terminal_colors};
 
         let mock_theme = CognixTheme::new(
             Fill::Solid(ColorU::from_u32(0x000000ff)),

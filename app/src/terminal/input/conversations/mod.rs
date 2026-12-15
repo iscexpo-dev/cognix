@@ -4,17 +4,17 @@ mod data_source;
 mod search_item;
 mod view;
 
-pub use view::{InlineConversationMenuEvent, InlineConversationMenuView};
-
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{keymap::Keystroke, SingletonEntity};
+use cognixui::SingletonEntity;
+use cognixui::keymap::Keystroke;
 use pathfinder_color::ColorU;
+pub use view::{InlineConversationMenuEvent, InlineConversationMenuView};
 
 use crate::ai::active_agent_views_model::{ActiveAgentViewsModel, ConversationOrTaskId};
 use crate::ai::conversation_navigation::ConversationNavigationData;
 use crate::terminal::input::inline_menu::{
-    default_navigation_message_items, InlineMenuAction, InlineMenuMessageArgs, InlineMenuRowAction,
-    InlineMenuType,
+    InlineMenuAction, InlineMenuMessageArgs, InlineMenuRowAction, InlineMenuType,
+    default_navigation_message_items,
 };
 use crate::terminal::input::message_bar::{Message, MessageItem};
 

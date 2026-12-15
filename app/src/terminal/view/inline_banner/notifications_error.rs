@@ -1,17 +1,14 @@
-use cognixui::{elements::MouseStateHandle, Element};
+use cognixui::Element;
+use cognixui::elements::MouseStateHandle;
+use cognixui::notification::NotificationSendError;
 use serde::Serialize;
 
-use crate::{
-    appearance::Appearance,
-    terminal::view::{InlineBannerId, TerminalAction},
-};
-
 use super::{
-    render_inline_block_list_banner, InlineBannerButtonState, InlineBannerCloseButton,
-    InlineBannerContent, InlineBannerStyle, InlineBannerTextButton, InlineBannerTextButtonVariant,
+    InlineBannerButtonState, InlineBannerCloseButton, InlineBannerContent, InlineBannerStyle,
+    InlineBannerTextButton, InlineBannerTextButtonVariant, render_inline_block_list_banner,
 };
-
-use cognixui::notification::NotificationSendError;
+use crate::appearance::Appearance;
+use crate::terminal::view::{InlineBannerId, TerminalAction};
 
 #[derive(Clone, Copy, Debug, Serialize)]
 pub enum NotificationsErrorBannerAction {

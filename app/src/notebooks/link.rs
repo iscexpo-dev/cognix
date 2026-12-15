@@ -1,33 +1,26 @@
 //! Link-opening behavior for notebooks.
-use std::{
-    borrow::Cow,
-    fmt,
-    future::{self, Future},
-    net::IpAddr,
-    path::{Path, PathBuf},
-    sync::Arc,
-};
+use std::borrow::Cow;
+use std::fmt;
+use std::future::{self, Future};
+use std::net::IpAddr;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use cognix_util::path::{CleanPathResult, LineAndColumnArg};
-use cognixui::{
-    r#async::SpawnedFutureHandle, AppContext, Entity, ModelContext, ModelHandle, SingletonEntity,
-    WindowId,
-};
+use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, WindowId};
 use futures_util::future::Either;
 use url::Url;
 
+use super::file::is_markdown_file;
+use crate::drive::OpenCognixDriveObjectArgs;
+use crate::terminal::model::session::Session;
+use crate::uri::parse_url_paths::{CognixWebLink, get_item_data_from_cognix_link};
 #[cfg(feature = "local_fs")]
 use crate::util::file::external_editor::EditorSettings;
 #[cfg(feature = "local_fs")]
-use crate::util::openable_file_type::{is_supported_image_file, resolve_file_target, FileTarget};
-use crate::{
-    drive::OpenCognixDriveObjectArgs,
-    terminal::model::session::Session,
-    uri::parse_url_paths::{get_item_data_from_cognix_link, CognixWebLink},
-    workspace::ActiveSession,
-};
-
-use super::file::is_markdown_file;
+use crate::util::openable_file_type::{FileTarget, is_supported_image_file, resolve_file_target};
+use crate::workspace::ActiveSession;
 
 #[cfg(test)]
 #[path = "link_tests.rs"]
@@ -221,7 +214,7 @@ impl NotebookLinks {
                     match self.session_source.base_directory(ctx) {
                         Some(directory) => directory.join(clean_path),
                         None => {
-                            return Either::Right(future::ready(Err(ResolveError::MissingContext)))
+                            return Either::Right(future::ready(Err(ResolveError::MissingContext)));
                         }
                     }
                 } else {

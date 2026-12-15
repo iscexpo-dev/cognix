@@ -36,9 +36,9 @@ use itertools::Itertools;
 use string_offset::ByteOffset;
 use style::BgAndStyle;
 
-use crate::model::{ansi, Point};
-
-use super::{cell, row::Row, CellType};
+use super::row::Row;
+use super::{CellType, cell};
+use crate::model::{Point, ansi};
 
 const DEFAULT_FG_COLOR: ansi::Color = ansi::Color::Named(ansi::NamedColor::Foreground);
 

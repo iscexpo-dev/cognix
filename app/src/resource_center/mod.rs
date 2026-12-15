@@ -1,13 +1,11 @@
 use std::collections::HashSet;
 
+use chrono::{DateTime, FixedOffset};
 use settings::Setting as _;
 
-use crate::{
-    report_if_error, terminal::general_settings::GeneralSettings,
-    util::bindings::trigger_to_keystroke,
-};
-
-use chrono::{DateTime, FixedOffset};
+use crate::report_if_error;
+use crate::terminal::general_settings::GeneralSettings;
+use crate::util::bindings::trigger_to_keystroke;
 
 mod main_page;
 pub mod utils;
@@ -18,7 +16,8 @@ mod section_views;
 pub use section_views::{ChangelogSectionView, ContentSectionView, FeatureSectionView};
 pub mod sections;
 mod view;
-use cognixui::{keymap::Keystroke, AppContext, Entity, SingletonEntity};
+use cognixui::keymap::Keystroke;
+use cognixui::{AppContext, Entity, SingletonEntity};
 use serde::{Deserialize, Serialize};
 pub use view::{ResourceCenterAction, ResourceCenterEvent, ResourceCenterPage, ResourceCenterView};
 
@@ -233,14 +232,18 @@ pub fn mark_feature_used_and_write_to_user_defaults(
 ) {
     if tips_completed.mark_feature_used(feature) {
         GeneralSettings::handle(ctx).update(ctx, |general_settings, ctx| {
-            report_if_error!(general_settings
-                .welcome_tips_features_used
-                .set_value(tips_completed.features_used.clone(), ctx));
+            report_if_error!(
+                general_settings
+                    .welcome_tips_features_used
+                    .set_value(tips_completed.features_used.clone(), ctx)
+            );
 
             if tips_completed.skipped_or_completed {
-                report_if_error!(general_settings
-                    .welcome_tips_skipped_or_completed
-                    .set_value(true, ctx));
+                report_if_error!(
+                    general_settings
+                        .welcome_tips_skipped_or_completed
+                        .set_value(true, ctx)
+                );
             }
         });
     }
@@ -253,9 +256,11 @@ pub fn skip_tips_and_write_to_user_defaults(
 ) {
     tips_completed.skipped_or_completed = true;
     GeneralSettings::handle(ctx).update(ctx, |general_settings, ctx| {
-        report_if_error!(general_settings
-            .welcome_tips_skipped_or_completed
-            .set_value(true, ctx));
+        report_if_error!(
+            general_settings
+                .welcome_tips_skipped_or_completed
+                .set_value(true, ctx)
+        );
     });
 }
 
@@ -266,9 +271,11 @@ pub fn complete_tips_and_write_to_user_defaults(
 ) {
     tips_completed.skipped_or_completed = true;
     GeneralSettings::handle(ctx).update(ctx, |general_settings, ctx| {
-        report_if_error!(general_settings
-            .welcome_tips_skipped_or_completed
-            .set_value(true, ctx));
+        report_if_error!(
+            general_settings
+                .welcome_tips_skipped_or_completed
+                .set_value(true, ctx)
+        );
     });
 }
 

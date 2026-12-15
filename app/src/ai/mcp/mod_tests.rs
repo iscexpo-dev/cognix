@@ -1,4 +1,4 @@
-use super::{mcp_provider_from_file_path, MCPProvider};
+use super::{MCPProvider, mcp_provider_from_file_path};
 
 #[test]
 fn mcp_provider_from_file_path_recognizes_cognix_home_path() {
@@ -11,6 +11,11 @@ fn mcp_provider_from_file_path_recognizes_cognix_home_path() {
         );
     }
 }
+use std::collections::HashMap;
+
+use cognix_managed_secrets::ManagedSecretValue;
+use serde_json;
+
 #[cfg(not(target_family = "wasm"))]
 use crate::ai::mcp::parsing::normalize_codex_toml_to_json;
 use crate::ai::mcp::parsing::resolve_json;
@@ -19,9 +24,6 @@ use crate::ai::mcp::{
     StaticEnvVar, StaticHeader, TemplatableMCPServer, TemplatableMCPServerInstallation,
     TemplateVariable, TransportType, VariableType, VariableValue,
 };
-use cognix_managed_secrets::ManagedSecretValue;
-use serde_json;
-use std::collections::HashMap;
 
 #[test]
 fn test_mcp_server_config_serialization_excludes_secret_env_values() {
@@ -238,14 +240,18 @@ fn test_sse_server_with_headers() {
     if let TransportType::ServerSentEvents(parsed_sse) = &parsed_server.transport_type {
         assert_eq!(parsed_sse.url, "https://example.com/sse");
         assert_eq!(parsed_sse.headers.len(), 2);
-        assert!(parsed_sse
-            .headers
-            .iter()
-            .any(|h| h.name == "Authorization" && h.value == "Bearer token123"));
-        assert!(parsed_sse
-            .headers
-            .iter()
-            .any(|h| h.name == "X-Custom-Header" && h.value == "custom-value"));
+        assert!(
+            parsed_sse
+                .headers
+                .iter()
+                .any(|h| h.name == "Authorization" && h.value == "Bearer token123")
+        );
+        assert!(
+            parsed_sse
+                .headers
+                .iter()
+                .any(|h| h.name == "X-Custom-Header" && h.value == "custom-value")
+        );
     } else {
         panic!("Expected ServerSentEvents transport type");
     }

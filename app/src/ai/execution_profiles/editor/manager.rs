@@ -1,11 +1,10 @@
-use cognixui::{Entity, EntityId, ModelContext, SingletonEntity, WindowId};
 use std::collections::HashMap;
 
-use crate::{
-    ai::execution_profiles::profiles::ClientProfileId,
-    pane_group::{ExecutionProfileEditorPane, PaneContent},
-    PaneViewLocator,
-};
+use cognixui::{Entity, EntityId, ModelContext, SingletonEntity, WindowId};
+
+use crate::PaneViewLocator;
+use crate::ai::execution_profiles::profiles::ClientProfileId;
+use crate::pane_group::{ExecutionProfileEditorPane, PaneContent};
 
 /// Manages execution profile editor panes across different windows and profiles.
 ///

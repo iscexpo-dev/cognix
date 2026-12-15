@@ -3,15 +3,14 @@ use std::collections::HashMap;
 use std::fmt::Display;
 
 use cognix_core::features::FeatureFlag;
-use cognixui::elements::{FormattedTextElement, HighlightedHyperlink};
+use cognixui::elements::{
+    Container, Flex, FormattedTextElement, HighlightedHyperlink, MouseStateHandle, ParentElement,
+};
 use cognixui::keymap::ContextPredicate;
+use cognixui::presenter::ChildView;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{
-    elements::{Container, Flex, MouseStateHandle, ParentElement},
-    presenter::ChildView,
-    ui_components::{
-        components::{Coords, UiComponent, UiComponentStyles},
-        switch::SwitchStateHandle,
-    },
     Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
@@ -20,33 +19,23 @@ use regex::Regex;
 use settings::{Setting, ToggleableSetting};
 use strum::IntoEnumIterator;
 
+use super::settings_page::{
+    AdditionalInfo, Category, HEADER_FONT_SIZE, HEADER_PADDING, LocalOnlyIconState, MatchData,
+    PageType, SettingsPageEvent, SettingsPageMeta, SettingsPageViewHandle, SettingsWidget,
+    ToggleState, add_setting, render_alternating_color_list, render_body_item,
+    render_dropdown_item, render_page_title,
+};
+use super::{SettingsAction, SettingsSection, ToggleSettingActionPair, flags};
+use crate::appearance::Appearance;
+use crate::server::telemetry::TelemetryEvent;
 use crate::terminal::cognixify::settings::{
-    CognixifySettingsChangedEvent, EnableSshCognixification, SshExtensionInstallMode,
-    UseSshTmuxWrapper,
+    CognixifySettings, CognixifySettingsChangedEvent, EnableSshCognixification,
+    SshExtensionInstallMode, UseSshTmuxWrapper,
 };
 use crate::ui_components::blended_colors;
-use crate::{
-    appearance::Appearance,
-    report_if_error, send_telemetry_from_ctx,
-    server::telemetry::TelemetryEvent,
-    terminal::cognixify::settings::CognixifySettings,
-    view_components::{SubmittableTextInput, SubmittableTextInputEvent},
-};
-
-use super::settings_page::{
-    render_body_item, render_dropdown_item, render_page_title, AdditionalInfo, Category,
-    LocalOnlyIconState, MatchData, PageType, SettingsPageEvent, SettingsWidget, ToggleState,
-    HEADER_FONT_SIZE, HEADER_PADDING,
-};
-use super::SettingsSection;
-use super::{
-    flags,
-    settings_page::{
-        add_setting, render_alternating_color_list, SettingsPageMeta, SettingsPageViewHandle,
-    },
-    SettingsAction, ToggleSettingActionPair,
-};
 use crate::view_components::dropdown::{Dropdown, DropdownItem};
+use crate::view_components::{SubmittableTextInput, SubmittableTextInputEvent};
+use crate::{report_if_error, send_telemetry_from_ctx};
 
 pub fn init_actions_from_parent_view<T: Action + Clone>(
     app: &mut AppContext,
@@ -78,8 +67,7 @@ const SPACE_AFTER_TEXT_INPUT: f32 = ITEM_VERTICAL_SPACING - BUILT_IN_TEXT_INPUT_
 
 const SSH_TMUX_COGNIXIFICATION_DESCRIPTION: &str = "The tmux ssh wrapper works in many situations where the default one does not, but may require you to hit a button to cognixify. Takes effect in new tabs.";
 
-const SSH_EXTENSION_INSTALL_MODE_DESCRIPTION: &str =
-    "Controls the installation behavior for Cognix's SSH extension when a remote host doesn't have it installed.";
+const SSH_EXTENSION_INSTALL_MODE_DESCRIPTION: &str = "Controls the installation behavior for Cognix's SSH extension when a remote host doesn't have it installed.";
 
 /// This page lets users configure when they get asked to cognixify a session. Some shell commands
 /// are recognized by default. Users can add new shell commands, or prevent the default ones from
@@ -440,9 +428,11 @@ impl TypedActionView for CognixifyPageView {
             RemoveAddedCommand(index) => self.remove_added_command(*index, ctx),
             ToggleSshCognixification => {
                 CognixifySettings::handle(ctx).update(ctx, |ssh_settings, ctx| {
-                    report_if_error!(ssh_settings
-                        .enable_ssh_cognixification
-                        .toggle_and_save_value(ctx));
+                    report_if_error!(
+                        ssh_settings
+                            .enable_ssh_cognixification
+                            .toggle_and_save_value(ctx)
+                    );
                     send_telemetry_from_ctx!(
                         TelemetryEvent::ToggleSshCognixification {
                             enabled: *ssh_settings.enable_ssh_cognixification.value(),
@@ -475,9 +465,11 @@ impl TypedActionView for CognixifyPageView {
             }
             SetSshExtensionInstallMode(mode) => {
                 CognixifySettings::handle(ctx).update(ctx, |cognixify_settings, ctx| {
-                    report_if_error!(cognixify_settings
-                        .ssh_extension_install_mode
-                        .set_value(*mode, ctx));
+                    report_if_error!(
+                        cognixify_settings
+                            .ssh_extension_install_mode
+                            .set_value(*mode, ctx)
+                    );
                     send_telemetry_from_ctx!(
                         TelemetryEvent::SetSshExtensionInstallMode {
                             mode: mode.display_name(),

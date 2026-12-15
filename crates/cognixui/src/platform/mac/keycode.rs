@@ -1,9 +1,7 @@
 use std::slice;
 
-use cocoa::{
-    base::{id, nil, BOOL},
-    foundation::{NSArray, NSString, NSUInteger},
-};
+use cocoa::base::{BOOL, id, nil};
+use cocoa::foundation::{NSArray, NSString, NSUInteger};
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::keyboard::{KeyCode, NativeKeyCode, PhysicalKey};
 use objc::{msg_send, sel, sel_impl};
@@ -16,7 +14,7 @@ pub const SHIFT_KEY: u16 = 512;
 pub const OPTION_KEY: u16 = 2048;
 pub const CONTROL_KEY: u16 = 4096;
 
-extern "C" {
+unsafe extern "C" {
     fn charToKeyCodes(keyChar: id) -> id;
     fn keyCodeToChar(keyCode: NSUInteger, shifted: BOOL) -> id;
 }

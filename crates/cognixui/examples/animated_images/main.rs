@@ -1,10 +1,11 @@
-use anyhow::{anyhow, Result};
-use root_view::RootView;
 use std::borrow::Cow;
+
+use anyhow::{Result, anyhow};
+use root_view::RootView;
 pub mod root_view;
 
 extern crate cognixui;
-use cognixui::{platform, AssetProvider};
+use cognixui::{AssetProvider, platform};
 use rust_embed::RustEmbed;
 
 #[derive(Clone, Copy, RustEmbed)]

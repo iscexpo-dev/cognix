@@ -13,24 +13,15 @@
 //!
 //!
 
-use crate::appearance::Appearance;
-use crate::editor::EditorView;
-use crate::editor::{
-    Event as EditorEvent, PlainTextEditorViewAction, PropagateAndNoOpNavigationKeys,
-    SingleLineEditorOptions,
-};
-use crate::menu::{Event as MenuEvent, Menu, MenuItem, MenuItemFields};
-use crate::terminal::input::MenuPositioning;
-use crate::terminal::resizable_data::{ModalType, ResizableData, DEFAULT_VOLTRON_WIDTH};
-use crate::util::bindings::{self, CustomAction};
-use crate::workflows::categories::CategoriesView;
+use std::path::PathBuf;
 
 use cognixui::accessibility::AccessibilityContent;
 use cognixui::elements::{
-    resizable_state_handle, Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container,
-    CornerRadius, CrossAxisAlignment, Dismiss, DispatchEventResult, Element, EventHandler, Flex,
-    Icon, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
+    Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
+    CrossAxisAlignment, Dismiss, DispatchEventResult, Element, EventHandler, Flex, Icon,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
     ParentElement, ParentOffsetBounds, Radius, Resizable, ResizableStateHandle, Shrinkable, Stack,
+    resizable_state_handle,
 };
 use cognixui::geometry::vector::vec2f;
 use cognixui::keymap::{Context, FixedBinding};
@@ -42,8 +33,18 @@ use cognixui::{
 };
 use enclose::enclose;
 use pathfinder_geometry::vector::Vector2F;
-use std::path::PathBuf;
 use vec1::Vec1;
+
+use crate::appearance::Appearance;
+use crate::editor::{
+    EditorView, Event as EditorEvent, PlainTextEditorViewAction, PropagateAndNoOpNavigationKeys,
+    SingleLineEditorOptions,
+};
+use crate::menu::{Event as MenuEvent, Menu, MenuItem, MenuItemFields};
+use crate::terminal::input::MenuPositioning;
+use crate::terminal::resizable_data::{DEFAULT_VOLTRON_WIDTH, ModalType, ResizableData};
+use crate::util::bindings::{self, CustomAction};
+use crate::workflows::categories::CategoriesView;
 
 const DROPDOWN_BUTTON_WIDTH: f32 = 200.;
 const DROPDOWN_PADDING: f32 = 6.;

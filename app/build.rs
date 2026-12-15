@@ -2,19 +2,20 @@
 // _not_ within the Cognix binary (where it could cause a terminal to temporarily flash on
 // Windows).
 #![allow(clippy::disallowed_types)]
-#![allow(semicolon_in_expressions_from_non_local_macros)]
+#![allow(semicolon_in_expressions_from_macros)]
 
-use cfg_aliases::cfg_aliases;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::{env, fs};
 
 use anyhow::Result;
+use cfg_aliases::cfg_aliases;
 use cognix_util::assets::{
     ASSETS_DIR, ASYNC_ASSETS_DIR, CONPTY_DLL_FILE, DXCOMPILER_DLL_FILE, DXIL_DLL_FILE,
     OPEN_CONSOLE_EXE_FILE, REMOTE_ASSETS_DIR, WINDOWS_ASSETS_DIR,
 };
 use cognix_util::path::app_target_dir;
 use sha2::Digest;
-use std::path::{Path, PathBuf};
-use std::{env, fs, process::Command};
 use walkdir::WalkDir;
 
 fn main() -> Result<()> {

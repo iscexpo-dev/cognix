@@ -13,46 +13,41 @@ mod ansi_c_decoder;
 mod dcs_hooks;
 mod handler;
 
+use std::collections::HashMap;
+use std::fmt::Write;
+use std::str::FromStr as _;
+use std::time::Duration;
+use std::{io, str};
+
 use ansi_c_decoder::*;
+use byte_unit::{Byte, Unit as ByteUnit};
 pub use cognix_terminal::model::ansi::control_sequence_parameters::*;
 use cognix_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior};
+use cognixui::color::ColorU;
 pub use dcs_hooks::*;
 pub use handler::*;
+use hex;
 use instant::Instant;
 use itertools::Itertools;
+use lazy_static::lazy_static;
+use log::debug;
+use vte::{Params, Parser as VteParser, Perform as VtePerform};
 
+use super::kitty::parse_kitty_chunk;
+use super::terminal_model::TmuxInstallationState;
 use crate::features::FeatureFlag;
 use crate::terminal::model::completions::{
     ShellCompletion, ShellCompletionUpdate, ShellData as CompletionsShellData,
 };
 use crate::terminal::model::escape_sequences::C0;
 use crate::terminal::model::index::VisibleRow;
-
 use crate::terminal::model::iterm_image::parse_iterm_image_metadata;
-
-use crate::terminal::model::tmux::{
-    commands::{parse_command, TmuxCommandResponse},
-    format_input,
-    parser::{TmuxControlModeHandler, TmuxControlModeParser, TmuxMessage},
+use crate::terminal::model::tmux::commands::{TmuxCommandResponse, parse_command};
+use crate::terminal::model::tmux::parser::{
+    TmuxControlModeHandler, TmuxControlModeParser, TmuxMessage,
 };
-
-use crate::terminal::model::tmux::ControlModeEvent;
+use crate::terminal::model::tmux::{ControlModeEvent, format_input};
 use crate::{safe_debug, safe_error};
-use byte_unit::{Byte, Unit as ByteUnit};
-use hex;
-use lazy_static::lazy_static;
-use log::debug;
-use std::collections::HashMap;
-use std::fmt::Write;
-
-use cognixui::color::ColorU;
-use std::str::FromStr as _;
-use std::time::Duration;
-use std::{io, str};
-use vte::{Params, Parser as VteParser, Perform as VtePerform};
-
-use super::kitty::parse_kitty_chunk;
-use super::terminal_model::TmuxInstallationState;
 
 /// Marks an OSC as one that is sent by Cognix logic registered in the shell.
 ///
@@ -1205,7 +1200,9 @@ where
                             );
                         }
                         _ => {
-                            log::warn!("Invalid Cognix OSC marker parameter for completions match metadata: {parameter}");
+                            log::warn!(
+                                "Invalid Cognix OSC marker parameter for completions match metadata: {parameter}"
+                            );
                         }
                     }
                 }
@@ -1665,7 +1662,9 @@ impl<'a, H: Handler + 'a, W: io::Write> TmuxPerformer<'a, H, W> {
         );
 
         let PrimaryPaneState::Pending { pane_output_map } = previous_pane_state else {
-            log::error!("Received primary pane initialization message after primary pane was already initialized!");
+            log::error!(
+                "Received primary pane initialization message after primary pane was already initialized!"
+            );
             return;
         };
 

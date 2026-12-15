@@ -1,27 +1,24 @@
 //! WASM-only view functions for the Workspace.
 
+use cognix_core::channel::ChannelState;
 use cognixui::elements::{ChildView, Element};
 use cognixui::{AppContext, SingletonEntity, ViewContext, ViewHandle};
 
-use cognix_core::channel::ChannelState;
-
-use crate::uri::browser_url_handler::parse_current_url;
-
 use super::PanelPosition;
-
+use crate::BlocklistAIHistoryModel;
 use crate::ai::agent_conversations_model::AgentConversationsModel;
 use crate::ai::conversation_details_panel::{
     ConversationDetailsData, ConversationDetailsPanel, ConversationDetailsPanelEvent,
 };
 use crate::terminal::TerminalView;
 use crate::ui_components::icons;
+use crate::uri::browser_url_handler::parse_current_url;
 use crate::view_components::action_button::{
     ActionButton, ButtonSize, NakedTheme, PrimaryTheme, SecondaryTheme,
 };
 use crate::wasm_nux_dialog::{WasmNUXDialog, WasmNUXDialogEvent};
 use crate::workspace::action::WorkspaceAction;
 use crate::workspace::view::{NotebookSource, OpenCognixDriveObjectSettings, Workspace};
-use crate::BlocklistAIHistoryModel;
 
 const TRANSCRIPT_PANEL_WIDTH: f32 = 280.0;
 

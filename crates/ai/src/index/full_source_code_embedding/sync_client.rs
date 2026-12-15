@@ -1,28 +1,23 @@
-use anyhow::{anyhow, Result};
-use cognix_core::sync_queue::{IsTransientError, SyncQueue, SyncQueueTaskTrait};
-use itertools::Itertools;
+use std::collections::{HashMap, HashSet};
 use std::future::Future;
+use std::mem;
 use std::ops::AddAssign;
 use std::pin::Pin;
-use std::{
-    collections::{HashMap, HashSet},
-    mem,
-    sync::Arc,
-};
+use std::sync::Arc;
 
-use super::{CodebaseContextConfig, NodeHash};
+use anyhow::{Result, anyhow};
+use cognix_core::sync_queue::{IsTransientError, SyncQueue, SyncQueueTaskTrait};
+use itertools::Itertools;
 
-use crate::index::full_source_code_embedding::store_client::IntermediateNode;
-
+use super::changed_files::ChangedFiles;
+use super::codebase_index::{SyncProgress, build_fragments_from_metadata};
+use super::fragment_metadata::LeafToFragmentMetadataMapping;
+use super::merkle_tree::{MerkleTree, NodeLens};
+use super::store_client::StoreClient;
 use super::{
-    changed_files::ChangedFiles,
-    codebase_index::{build_fragments_from_metadata, SyncProgress},
-    fragment_metadata::LeafToFragmentMetadataMapping,
-    merkle_tree::{MerkleTree, NodeLens},
-    store_client::StoreClient,
-    EmbeddingConfig, Error, RepoMetadata,
+    CodebaseContextConfig, ContentHash, EmbeddingConfig, Error, Fragment, NodeHash, RepoMetadata,
 };
-use super::{ContentHash, Fragment};
+use crate::index::full_source_code_embedding::store_client::IntermediateNode;
 
 const SYNC_NODE_BATCH_SIZE: usize = 500;
 // Minimum node batch size used for updates.
@@ -498,13 +493,13 @@ impl<'a> CodebaseIndexSyncOperation<'a> {
                 Ok(Ok(_)) => {
                     return Err(SyncOperationError::Other(anyhow::anyhow!(
                         "Shouldn't receive other task result in channel"
-                    )))
+                    )));
                 }
                 Ok(Err(e)) => return Err(SyncOperationError::ServerSyncError(e)),
                 Err(_) => {
                     return Err(SyncOperationError::Other(anyhow::anyhow!(
                         "Sync queue task cancelled"
-                    )))
+                    )));
                 }
             };
 

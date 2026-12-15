@@ -1,3 +1,29 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+#[cfg(feature = "local_fs")]
+use std::time::Duration;
+
+use chrono::Utc;
+use cognix_completer::completer::{
+    self, AliasExpansionResult, CompleterOptions, CompletionsFallbackStrategy, MatchStrategy,
+    expand_command_aliases,
+};
+use cognix_completer::meta::Spanned;
+use cognix_completer::parsers::ParsedExpression;
+use cognix_completer::parsers::hir::{Command, Expression, FlagType};
+use cognix_core::features::FeatureFlag;
+#[cfg(feature = "local_fs")]
+use cognixui::r#async::FutureExt;
+use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use futures::stream::AbortHandle;
+use itertools::Itertools;
+#[cfg_attr(not(feature = "local_fs"), allow(unused_imports))]
+use parking_lot::{FairMutex, Mutex};
+
+use super::generate_ai_input_suggestions::{
+    GenerateAIInputSuggestionsRequest, GenerateAIInputSuggestionsResponseV2, NextCommandContext,
+    create_generate_ai_input_suggestions_request, get_context_messages,
+};
 use crate::ai::block_context::BlockContext;
 use crate::ai_assistant::execution_context::CognixAiExecutionContext;
 use crate::completer::SessionContext;
@@ -9,31 +35,6 @@ use crate::terminal::input::{CompleterData, IntelligentAutosuggestionResult};
 use crate::terminal::model::session::Sessions;
 use crate::terminal::{History, HistoryEntry, TerminalModel};
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use chrono::Utc;
-use cognix_completer::completer::{
-    self, expand_command_aliases, AliasExpansionResult, CompleterOptions,
-    CompletionsFallbackStrategy, MatchStrategy,
-};
-use cognix_completer::meta::Spanned;
-use cognix_completer::parsers::hir::{Command, Expression, FlagType};
-use cognix_completer::parsers::ParsedExpression;
-use cognix_core::features::FeatureFlag;
-#[cfg(feature = "local_fs")]
-use cognixui::r#async::FutureExt;
-use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
-use futures::stream::AbortHandle;
-use itertools::Itertools;
-#[cfg_attr(not(feature = "local_fs"), allow(unused_imports))]
-use parking_lot::{FairMutex, Mutex};
-use std::collections::HashMap;
-use std::sync::Arc;
-#[cfg(feature = "local_fs")]
-use std::time::Duration;
-
-use super::generate_ai_input_suggestions::{
-    create_generate_ai_input_suggestions_request, get_context_messages,
-    GenerateAIInputSuggestionsRequest, GenerateAIInputSuggestionsResponseV2, NextCommandContext,
-};
 
 cfg_if::cfg_if! {
     if #[cfg(feature = "local_fs")] {

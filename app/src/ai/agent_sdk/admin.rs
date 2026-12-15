@@ -2,12 +2,13 @@
 
 use anyhow::{Context, Result};
 use cognix_cli::agent::OutputFormat;
-use cognixui::{platform::TerminationMode, AppContext, SingletonEntity};
+use cognixui::platform::TerminationMode;
+use cognixui::{AppContext, SingletonEntity};
 use serde::Serialize;
 
+use crate::auth::AuthStateProvider;
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::auth::user::PrincipalType;
-use crate::auth::AuthStateProvider;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
 /// Kick off a device authorization login flow and handle auth events.

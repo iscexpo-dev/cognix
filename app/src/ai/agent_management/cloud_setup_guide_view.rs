@@ -1,20 +1,13 @@
-use crate::ai::agent_management::telemetry::{AgentManagementTelemetryEvent, SetupGuideStep};
-use crate::ai::blocklist::code_block::{
-    render_code_block_plain, CodeBlockOptions, CodeSnippetButtonHandles,
-};
-use crate::appearance::Appearance;
-use crate::completer::SessionAgnosticContext;
-use crate::send_telemetry_from_ctx;
-use crate::view_components::action_button::{ActionButton, SecondaryTheme};
-use crate::workflows::workflow::{Argument, ArgumentType, Workflow};
-use crate::workflows::WorkflowType;
+use std::collections::HashMap;
+
+use cognix_completer::ParsedTokensSnapshot;
 use cognix_completer::signatures::CommandRegistry;
-use cognix_completer::{util::parse_current_commands_and_tokens, ParsedTokensSnapshot};
+use cognix_completer::util::parse_current_commands_and_tokens;
 use cognix_core::report_error;
 use cognix_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
 use cognixui::clipboard::ClipboardContent;
+use cognixui::elements::new_scrollable::{ClippedAxisConfiguration, DualAxisConfig, NewScrollable};
 use cognixui::elements::{
-    new_scrollable::{ClippedAxisConfiguration, DualAxisConfig, NewScrollable},
     Align, Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Element, Empty, Expanded, Flex, Highlight, HighlightedRange,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Text,
@@ -23,11 +16,22 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::prelude::ChildView;
 use cognixui::text_layout::TextStyle;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use cognixui::ViewHandle;
-use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use cognixui::{
+    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+};
 use serde::Serialize;
-use std::collections::HashMap;
 use string_offset::CharCounter;
+
+use crate::ai::agent_management::telemetry::{AgentManagementTelemetryEvent, SetupGuideStep};
+use crate::ai::blocklist::code_block::{
+    CodeBlockOptions, CodeSnippetButtonHandles, render_code_block_plain,
+};
+use crate::appearance::Appearance;
+use crate::completer::SessionAgnosticContext;
+use crate::send_telemetry_from_ctx;
+use crate::view_components::action_button::{ActionButton, SecondaryTheme};
+use crate::workflows::WorkflowType;
+use crate::workflows::workflow::{Argument, ArgumentType, Workflow};
 
 const DOCS_URL: &str = "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/overview";
 const ENV_DOCS_URL: &str =
@@ -368,16 +372,20 @@ impl CloudSetupGuideView {
             CREATE_SLACK_INTEGRATION_CMD => Some((
                 WorkflowType::Local(
                     Workflow::new("Create Slack Integration", CREATE_SLACK_INTEGRATION_CMD)
-                        .with_arguments(vec![Argument::new("environment_id", ArgumentType::Text)
-                            .with_description("ID of the environment to integrate with")]),
+                        .with_arguments(vec![
+                            Argument::new("environment_id", ArgumentType::Text)
+                                .with_description("ID of the environment to integrate with"),
+                        ]),
                 ),
                 SetupGuideStep::CreateSlackIntegration,
             )),
             CREATE_LINEAR_INTEGRATION_CMD => Some((
                 WorkflowType::Local(
                     Workflow::new("Create Linear Integration", CREATE_LINEAR_INTEGRATION_CMD)
-                        .with_arguments(vec![Argument::new("environment_id", ArgumentType::Text)
-                            .with_description("ID of the environment to integrate with")]),
+                        .with_arguments(vec![
+                            Argument::new("environment_id", ArgumentType::Text)
+                                .with_description("ID of the environment to integrate with"),
+                        ]),
                 ),
                 SetupGuideStep::CreateLinearIntegration,
             )),
