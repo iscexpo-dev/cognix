@@ -4,7 +4,10 @@ use std::path::PathBuf;
 #[test]
 fn test_full_asset_path_constructs_path() {
     let path = full_asset_path("test.txt", "async");
-    assert!(path.as_os_str().to_string_lossy().contains("app/assets/async/test.txt"));
+    let path_str = path.to_string_lossy();
+    // CARGO_MANIFEST_DIR points to the crate directory during tests
+    assert!(path_str.contains("asset_macro"));
+    assert!(path_str.contains("assets/async/test.txt"));
 }
 
 #[test]

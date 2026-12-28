@@ -17,7 +17,7 @@ fn test_voice_input_toggled_from_key() {
     };
     match source {
         VoiceInputToggledFrom::Key { state } => {
-            assert_eq!(state, KeyState::Pressed);
+            assert_eq!(format!("{state:?}"), "Pressed");
         }
         _ => panic!("Expected Key variant"),
     }

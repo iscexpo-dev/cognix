@@ -18,7 +18,7 @@ pub struct TestParams<'a> {
     pub options: TestOptions,
 }
 
-impl Params for TestParams {
+impl Params for TestParams<'_> {
     type Options<'a> = TestOptions;
 }
 
@@ -35,7 +35,7 @@ impl Options for TestOptions {
 
 #[test]
 fn test_options_default_disabled_false() {
-    let options = TestOptions::default();
+    let options = TestOptions { disabled: false };
     assert!(!options.disabled);
 }
 

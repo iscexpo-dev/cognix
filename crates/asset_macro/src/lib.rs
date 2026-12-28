@@ -154,3 +154,6 @@ fn format_error(asset_name: &str, asset_dir: &str, error_string: String) -> Toke
         compile_error!(#error_message)
     }
 }
+
+#[cfg(test)]
+mod lib_tests;

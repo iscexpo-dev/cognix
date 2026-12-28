@@ -54,7 +54,7 @@ fn test_client_error_debug() {
 
 #[test]
 fn test_client_error_initialization_unsupported_platform() {
-    let err = ClientError::Initialization(super::InitializationError::UnsupportedPlatform);
+    let err = ClientError::Initialization(InitializationError::UnsupportedPlatform);
     let msg = format!("{err}");
     assert!(msg.contains("Failed to initialize client"));
     assert!(msg.contains("UnsupportedPlatform"));
