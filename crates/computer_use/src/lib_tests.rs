@@ -45,7 +45,9 @@ fn test_action_wait() {
 
 #[test]
 fn test_action_keydown_keyup() {
-    let action = Action::KeyDown { key: Key::Char('a') };
+    let action = Action::KeyDown {
+        key: Key::Char('a'),
+    };
     match action {
         Action::KeyDown { key } => match key {
             Key::Char(c) => assert_eq!(c, 'a'),
@@ -54,7 +56,9 @@ fn test_action_keydown_keyup() {
         _ => panic!("Expected KeyDown variant"),
     }
 
-    let action = Action::KeyUp { key: Key::Keycode(13) };
+    let action = Action::KeyUp {
+        key: Key::Keycode(13),
+    };
     match action {
         Action::KeyUp { key } => match key {
             Key::Keycode(code) => assert_eq!(code, 13),

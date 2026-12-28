@@ -1,4 +1,6 @@
-use super::{AIConversationId, AIAgentActionId, EntrypointType, PassiveSuggestionTriggerType, TaskId};
+use super::{
+    AIAgentActionId, AIConversationId, EntrypointType, PassiveSuggestionTriggerType, TaskId,
+};
 
 #[test]
 fn test_ai_conversation_id_new_and_display() {
@@ -18,7 +20,10 @@ fn test_ai_conversation_id_clone() {
 fn test_ai_conversation_id_try_from_string() {
     let id = AIConversationId::try_from("a1b2c3d4-e5f6-7890-abcd-ef1234567890".to_string());
     assert!(id.is_ok());
-    assert_eq!(id.unwrap().to_string(), "a1b2c3d4-e5f6-7890-abcd-ef1234567890");
+    assert_eq!(
+        id.unwrap().to_string(),
+        "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+    );
 }
 
 #[test]
@@ -67,7 +72,10 @@ fn test_passive_suggestion_trigger_type_files_changed() {
     let entrypoint = EntrypointType::TriggerPassiveSuggestion {
         trigger: Some(trigger),
     };
-    assert_eq!(entrypoint.entrypoint(), "TRIGGER_SUGGEST_PROMPT.FILES_CHANGED");
+    assert_eq!(
+        entrypoint.entrypoint(),
+        "TRIGGER_SUGGEST_PROMPT.FILES_CHANGED"
+    );
 }
 
 #[test]
@@ -76,5 +84,8 @@ fn test_passive_suggestion_trigger_type_command_run() {
     let entrypoint = EntrypointType::TriggerPassiveSuggestion {
         trigger: Some(trigger),
     };
-    assert_eq!(entrypoint.entrypoint(), "TRIGGER_SUGGEST_PROMPT.COMMAND_RUN");
+    assert_eq!(
+        entrypoint.entrypoint(),
+        "TRIGGER_SUGGEST_PROMPT.COMMAND_RUN"
+    );
 }

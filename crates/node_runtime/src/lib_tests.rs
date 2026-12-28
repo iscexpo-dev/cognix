@@ -41,7 +41,7 @@ fn test_npm_info_serde_deserialize() {
 
 #[test]
 fn test_npm_info_serde_deserialize_missing_dist_tags() {
-    let json = r"{}" ;
+    let json = r"{}";
     let info: NpmInfo = serde_json::from_str(json).unwrap();
     assert_eq!(info.latest_version(), None);
 }

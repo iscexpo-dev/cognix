@@ -1,12 +1,13 @@
 use std::path::PathBuf;
 use std::time::Instant;
 
-use notify_debouncer_full::notify::event::{CreateKind, DataChange, ModifyKind, RemoveKind, RenameMode};
-use notify_debouncer_full::notify::{Event, EventKind};
 use notify_debouncer_full::DebouncedEvent;
+use notify_debouncer_full::notify::event::{
+    CreateKind, DataChange, ModifyKind, RemoveKind, RenameMode,
+};
+use notify_debouncer_full::notify::{Event, EventKind};
 
-use super::deduplicate_and_merge_raw_notifier_events;
-use super::BulkFilesystemWatcherEvent;
+use super::{BulkFilesystemWatcherEvent, deduplicate_and_merge_raw_notifier_events};
 
 fn make_event(kind: EventKind, paths: &[&str]) -> DebouncedEvent {
     let event = Event {
@@ -47,7 +48,11 @@ fn test_modify_any_event_is_modified() {
         &["/tmp/changed_any.txt"],
     )];
     let result = deduplicate_and_merge_raw_notifier_events(&events).unwrap();
-    assert!(result.modified.contains(&PathBuf::from("/tmp/changed_any.txt")));
+    assert!(
+        result
+            .modified
+            .contains(&PathBuf::from("/tmp/changed_any.txt"))
+    );
 }
 
 #[test]
@@ -68,14 +73,8 @@ fn test_create_then_remove_is_noop() {
     // appear as either added or deleted. The deduplication produces an empty
     // update, which returns an error ("No update event produced").
     let events = vec![
-        make_event(
-            EventKind::Create(CreateKind::Any),
-            &["/tmp/temp_file.txt"],
-        ),
-        make_event(
-            EventKind::Remove(RemoveKind::Any),
-            &["/tmp/temp_file.txt"],
-        ),
+        make_event(EventKind::Create(CreateKind::Any), &["/tmp/temp_file.txt"]),
+        make_event(EventKind::Remove(RemoveKind::Any), &["/tmp/temp_file.txt"]),
     ];
     let result = deduplicate_and_merge_raw_notifier_events(&events);
     assert!(result.is_err());
@@ -95,8 +94,16 @@ fn test_create_then_modify_is_added() {
         ),
     ];
     let result = deduplicate_and_merge_raw_notifier_events(&events).unwrap();
-    assert!(result.added.contains(&PathBuf::from("/tmp/new_and_changed.txt")));
-    assert!(!result.modified.contains(&PathBuf::from("/tmp/new_and_changed.txt")));
+    assert!(
+        result
+            .added
+            .contains(&PathBuf::from("/tmp/new_and_changed.txt"))
+    );
+    assert!(
+        !result
+            .modified
+            .contains(&PathBuf::from("/tmp/new_and_changed.txt"))
+    );
 }
 
 #[test]

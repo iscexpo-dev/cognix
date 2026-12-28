@@ -1,10 +1,10 @@
-use futures::stream::{self, StreamExt};
-use futures::Stream as FuturesStream;
 use std::pin::Pin;
 use std::task::{Context, Poll};
 
-use super::prevent_sleep;
-use super::Stream;
+use futures::Stream as FuturesStream;
+use futures::stream::{self, StreamExt};
+
+use super::{Stream, prevent_sleep};
 
 #[test]
 fn test_stream_wrap_with_none_guard() {

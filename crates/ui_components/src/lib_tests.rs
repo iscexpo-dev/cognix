@@ -1,6 +1,7 @@
-use super::{Component, Options, Params};
 use cognix_core::ui::appearance::Appearance;
 use cognixui_core::prelude::*;
+
+use super::{Component, Options, Params};
 
 #[derive(Default)]
 pub struct TestComponent;

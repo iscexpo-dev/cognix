@@ -1,6 +1,7 @@
-use crate::blocking::Command;
 use std::ffi::OsStr;
 use std::path::Path;
+
+use crate::blocking::Command;
 
 #[test]
 fn test_command_new_get_program() {

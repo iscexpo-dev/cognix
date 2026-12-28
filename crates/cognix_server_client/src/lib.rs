@@ -6,3 +6,6 @@ pub mod ids;
 pub mod persistence;
 
 pub use auth::UserUid;
+
+#[cfg(test)]
+mod lib_tests;

@@ -1,5 +1,6 @@
-use super::scalars::time::ServerTimestamp;
 use chrono::{TimeZone, Utc};
+
+use super::scalars::time::ServerTimestamp;
 
 #[test]
 fn test_server_timestamp_new_and_timestamp_micros() {
@@ -25,7 +26,7 @@ fn test_server_timestamp_from_unix_timestamp_micros_invalid() {
 
 #[test]
 fn test_server_timestamp_from_datetime() {
-    let dt = Utc.now();
+    let dt = Utc::now();
     let ts: ServerTimestamp = dt.into();
     assert_eq!(ts.utc(), dt);
 }

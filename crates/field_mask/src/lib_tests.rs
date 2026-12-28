@@ -27,9 +27,7 @@ fn test_mask_multiple_paths() {
 
 #[test]
 fn test_field_mask_error_display() {
-    let err = super::FieldMaskError::Decode(
-        prost::DecodeError::new("test decode error"),
-    );
+    let err = super::FieldMaskError::Decode(prost::DecodeError::new("test decode error"));
     let msg = format!("{err}");
     assert!(msg.contains("Failed to decode dynamic message"));
 }

@@ -1,8 +1,8 @@
 use std::borrow::Cow;
 
 use super::{
-    check_if_token_has_shell_syntax, is_word, natural_language_words_score, token_preprocessing,
-    wrapped_in_quotes, WordDb,
+    WordDb, check_if_token_has_shell_syntax, is_word, natural_language_words_score,
+    token_preprocessing, wrapped_in_quotes,
 };
 
 #[test]

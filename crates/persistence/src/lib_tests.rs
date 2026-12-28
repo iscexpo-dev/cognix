@@ -49,9 +49,7 @@ fn test_generic_string_object_construction() {
 
 #[test]
 fn test_new_generic_string_object_construction() {
-    let new_obj = NewGenericStringObject {
-        data: "test data",
-    };
+    let new_obj = NewGenericStringObject { data: "test data" };
     assert_eq!(new_obj.data, "test data");
 }
 

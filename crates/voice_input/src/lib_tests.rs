@@ -1,5 +1,6 @@
-use super::{StartListeningError, VoiceInputToggledFrom, VoiceSessionResult};
 use cognixui_core::event::KeyState;
+
+use super::{StartListeningError, VoiceInputToggledFrom, VoiceSessionResult};
 
 #[test]
 fn test_voice_input_toggled_from_button() {

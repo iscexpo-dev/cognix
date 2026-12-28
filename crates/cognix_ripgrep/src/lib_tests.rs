@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use super::search::{run_search_subprocess, Match, Submatch};
+use super::search::{Match, Submatch, run_search_subprocess};
 
 #[test]
 fn test_submatch_construction_from_match() {

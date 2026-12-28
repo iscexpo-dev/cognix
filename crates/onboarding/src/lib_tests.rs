@@ -19,7 +19,10 @@ fn test_onboarding_intention_partial_eq() {
         OnboardingIntention::AgentDrivenDevelopment,
         OnboardingIntention::AgentDrivenDevelopment
     );
-    assert_ne!(OnboardingIntention::Terminal, OnboardingIntention::AgentDrivenDevelopment);
+    assert_ne!(
+        OnboardingIntention::Terminal,
+        OnboardingIntention::AgentDrivenDevelopment
+    );
 }
 
 #[test]

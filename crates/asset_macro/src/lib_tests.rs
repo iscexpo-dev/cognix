@@ -1,5 +1,6 @@
-use super::{construct_bundled_asset, construct_remote_asset, full_asset_path};
 use std::path::PathBuf;
+
+use super::{construct_bundled_asset, construct_remote_asset, full_asset_path};
 
 #[test]
 fn test_full_asset_path_constructs_path() {

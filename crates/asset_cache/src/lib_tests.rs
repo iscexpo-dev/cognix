@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 
-use super::{url_source, url_source_with_persistence, UrlAssetWithPersistence, UrlAssetWithoutPersistence};
+use super::{
+    UrlAssetWithPersistence, UrlAssetWithoutPersistence, url_source, url_source_with_persistence,
+};
 
 #[test]
 fn test_url_asset_without_persistence_is_unit_struct() {

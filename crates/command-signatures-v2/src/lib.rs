@@ -5,3 +5,6 @@ use rust_embed::RustEmbed;
 pub struct CommandSignaturesJs;
 
 pub static COMMAND_SIGNATURES_JS: CommandSignaturesJs = CommandSignaturesJs;
+
+#[cfg(test)]
+mod lib_tests;

@@ -3612,6 +3612,7 @@ dependencies = [
  "persistence",
  "schemars 1.0.4",
  "serde",
+ "serde_json",
  "settings_value",
  "thiserror 2.0.17",
  "uuid",
