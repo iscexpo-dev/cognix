@@ -42,3 +42,6 @@ impl<S: futures::stream::Stream> futures::stream::Stream for Stream<S> {
         self.project().inner.poll_next(cx)
     }
 }
+
+#[cfg(test)]
+mod lib_tests;

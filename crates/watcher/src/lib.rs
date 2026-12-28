@@ -371,3 +371,6 @@ fn deduplicate_and_merge_raw_notifier_events(
 
     Ok(update)
 }
+
+#[cfg(test)]
+mod lib_tests;

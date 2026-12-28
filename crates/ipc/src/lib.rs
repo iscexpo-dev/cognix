@@ -58,3 +58,6 @@ pub use service::{Service, ServiceCaller, ServiceImpl, service_caller};
 
 #[cfg(test)]
 pub mod testing;
+
+#[cfg(test)]
+mod lib_tests;

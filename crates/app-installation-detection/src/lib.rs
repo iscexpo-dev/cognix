@@ -54,3 +54,6 @@ pub fn make_router() -> Router {
 async fn detect_installation() -> &'static str {
     "ok"
 }
+
+#[cfg(test)]
+mod lib_tests;

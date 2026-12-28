@@ -14,3 +14,6 @@ pub use agent::{
 };
 pub use ambient_agent::{AmbientAgentTaskId, ParseAmbientAgentTaskIdError};
 pub use execution_context::{CognixAiExecutionContext, CognixAiOsContext};
+
+#[cfg(test)]
+mod lib_tests;

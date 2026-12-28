@@ -29,3 +29,6 @@ pub use imp::{
     init_for_crash_recovery_process, init_logging_for_unit_tests, on_crash_recovery_process_killed,
     on_parent_process_crash,
 };
+
+#[cfg(test)]
+mod lib_tests;

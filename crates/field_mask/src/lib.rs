@@ -167,3 +167,6 @@ fn apply_path(
         }
     }
 }
+
+#[cfg(test)]
+mod lib_tests;

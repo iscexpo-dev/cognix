@@ -204,3 +204,6 @@ impl Cognix {
         }
     }
 }
+
+#[cfg(test)]
+mod lib_tests;

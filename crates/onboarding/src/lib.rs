@@ -80,3 +80,6 @@ pub fn init(app: &mut cognixui_core::AppContext) {
     agent_onboarding_view::init(app);
     callout::init(app);
 }
+
+#[cfg(test)]
+mod lib_tests;

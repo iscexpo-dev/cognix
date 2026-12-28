@@ -36,3 +36,6 @@ pub fn monitor_parent_and_exit_on_change(parent_pid: Option<u32>) {
         }
     });
 }
+
+#[cfg(test)]
+mod lib_tests;

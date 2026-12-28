@@ -1,6 +1,9 @@
 pub mod model;
 pub mod schema;
 
+#[cfg(test)]
+mod lib_tests;
+
 // NOTE: Migration history was rewritten during the Warp -> Cognix rebrand:
 // identifiers like `warp_ai_width` were renamed to `cognix_ai_width` inside
 // historical migrations rather than preserved and renamed by a new migration.

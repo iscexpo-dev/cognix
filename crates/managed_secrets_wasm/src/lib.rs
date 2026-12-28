@@ -53,3 +53,6 @@ pub fn encrypt_anthropic_api_key_secret(
         &ManagedSecretValue::anthropic_api_key(api_key),
     )
 }
+
+#[cfg(test)]
+mod lib_tests;

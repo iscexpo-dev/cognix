@@ -496,3 +496,6 @@ fn has_serde_flag(attrs: &[syn::Attribute], flag: &str) -> bool {
     }
     false
 }
+
+#[cfg(test)]
+mod lib_tests;

@@ -59,6 +59,9 @@ impl NpmInfo {
     }
 }
 
+#[cfg(test)]
+mod lib_tests;
+
 /// Archive type for Node.js distribution.
 #[cfg(feature = "local_fs")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

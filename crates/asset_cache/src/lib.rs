@@ -174,3 +174,6 @@ async fn fetch_asset_from_url(url: Url, file: Option<PathBuf>) -> Result<Bytes> 
         _ => fetch_file_and_persist_bytes(url, file).await,
     }
 }
+
+#[cfg(test)]
+mod lib_tests;

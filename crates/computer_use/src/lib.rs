@@ -254,3 +254,6 @@ impl From<Vector2IDef> for Vector2I {
         Vector2I::new(def.x, def.y)
     }
 }
+
+#[cfg(test)]
+mod lib_tests;

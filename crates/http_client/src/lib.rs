@@ -687,3 +687,6 @@ impl<'c> oauth2::AsyncHttpClient<'c> for Client {
         })
     }
 }
+
+#[cfg(test)]
+mod lib_tests;

@@ -287,3 +287,6 @@ pub type MouseEventHandler = Box<
         pathfinder_geometry::vector::Vector2F,
     ),
 >;
+
+#[cfg(test)]
+mod lib_tests;

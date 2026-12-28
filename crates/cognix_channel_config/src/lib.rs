@@ -96,3 +96,6 @@ pub fn load_config_from_embedded(json: &str) -> ChannelConfig {
     serde_json::from_str(json)
         .unwrap_or_else(|err| panic!("Failed to parse embedded channel config: {err}"))
 }
+
+#[cfg(test)]
+mod lib_tests;

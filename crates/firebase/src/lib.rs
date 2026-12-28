@@ -143,3 +143,6 @@ pub enum FetchAccessTokenResponse {
         error: FirebaseError,
     },
 }
+
+#[cfg(test)]
+mod lib_tests;

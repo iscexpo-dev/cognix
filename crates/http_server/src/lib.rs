@@ -61,3 +61,6 @@ impl Entity for HttpServer {
 }
 
 impl SingletonEntity for HttpServer {}
+
+#[cfg(test)]
+mod lib_tests;

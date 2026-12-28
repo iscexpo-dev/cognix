@@ -15,3 +15,6 @@ pub mod unix;
 pub mod windows;
 
 pub use std::process::{ExitStatus, Output, Stdio};
+
+#[cfg(test)]
+mod lib_tests;
