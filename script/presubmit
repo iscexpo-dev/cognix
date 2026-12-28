@@ -66,4 +66,8 @@ echo "Running doc tests..."
 cargo test --doc
 echo "Tests succeeded..."
 
+echo "Running coverage..."
+./script/coverage
+echo "Coverage succeeded..."
+
 echo "Congrats! All presubmits checks passed."

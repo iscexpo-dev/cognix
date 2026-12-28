@@ -13,3 +13,7 @@ cargo install --git https://github.com/wgsl-analyzer/wgsl-analyzer --tag "2025-0
 
 # Install nextest, which we use as our test execution harness.
 cargo binstall --secure --no-confirm --no-discover-github-token cargo-nextest
+
+# Install cargo-llvm-cov, which we use for code coverage reporting.
+cargo binstall --secure --no-confirm --no-discover-github-token cargo-llvm-cov
+rustup component add llvm-tools-preview

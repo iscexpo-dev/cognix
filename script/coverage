@@ -1,0 +1,11 @@
+#!/bin/bash
+#
+# Runs the workspace test suite under coverage instrumentation via cargo-llvm-cov
+# and writes an LCOV report to lcov.info.
+#
+# Any extra arguments are forwarded to cargo-llvm-cov.
+
+set -e
+cd "$(dirname "$0")/.."
+
+cargo llvm-cov nextest --workspace --no-fail-fast --lcov --output-path lcov.info "$@"
